@@ -1,0 +1,1842 @@
+[
+ {
+  "id": 1,
+  "category": "note",
+  "prompt": "Ghi chú: 13h hôm nay gặp Linh bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "hôm nay"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Linh về hợp đồng\", \"time\": \"13:00\", \"date_text\": \"Họp với Linh về hợp đồng\"}",
+  "pass": false
+ },
+ {
+  "id": 2,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Thảo, buổi phỏng vấn, 8h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về demo\", \"time\": \"8:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 3,
+  "category": "note",
+  "prompt": "Ghi chú: 10h ngày mai gặp Quang bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "10:00",
+   "date_text": "ngày mai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"10:00\", \"date_text\": \"mai\"}",
+  "pass": false
+ },
+ {
+  "id": 4,
+  "category": "note",
+  "prompt": "Ghi chú: 8h thứ Hai gặp Đức bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với anh Hùng về hợp đồng\", \"time\": \"8:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 5,
+  "category": "note",
+  "prompt": "Ghi chú: 20h tuần sau gặp Đức bàn về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "tuần sau"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Được rồi, mình sẽ nhắc bạn uống nước nhé\", \"time\": \"20:00\", \"date_text\": \"tuần sau\"}",
+  "pass": true
+ },
+ {
+  "id": 6,
+  "category": "note",
+  "prompt": "Ghi chú: 17h tuần sau gặp Hà bàn về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "17:00",
+   "date_text": "tuần sau"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Hà về báo giá\", \"time\": \"17:00\", \"date_text\": \"tuần sau\"}",
+  "pass": true
+ },
+ {
+  "id": 7,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Đức, kế hoạch quý 4, 10h ngày mai",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "10:00",
+   "date_text": "ngày mai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"10:00\", \"date_text\": \"mai\"}",
+  "pass": false
+ },
+ {
+  "id": 8,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Bình, thiết kế logo, 13h thứ Hai",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"13:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 9,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Thảo, buổi phỏng vấn, 11h tuần sau",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "11:00",
+   "date_text": "tuần sau"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về demo\", \"time\": \"11:00\", \"date_text\": \"tuần sau\"}",
+  "pass": true
+ },
+ {
+  "id": 10,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Bình, kế hoạch quý 4, 16h tuần sau",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "16:00",
+   "date_text": "tuần sau"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"16:00\", \"date_text\": \"tuần sau\"}",
+  "pass": true
+ },
+ {
+  "id": 11,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Hà, thiết kế logo, 8h tuần sau",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "tuần sau"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về demo\", \"time\": \"8:00\", \"date_text\": \"tuần sau\"}",
+  "pass": true
+ },
+ {
+  "id": 12,
+  "category": "note",
+  "prompt": "Ghi chú: 7h tuần sau gặp Thảo bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "7:00",
+   "date_text": "tuần sau"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Thảo về demo\", \"time\": \"7:00\", \"date_text\": \"tuần sau\"}",
+  "pass": true
+ },
+ {
+  "id": 13,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: chủ nhật lúc 15 giờ họp với Yến về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "15:00",
+   "date_text": "chủ nhật"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 14,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Tư lúc 14 giờ họp với Yến về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 15,
+  "category": "note",
+  "prompt": "Ghi chú: 18h thứ Hai gặp Hà bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"18:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 16,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Phúc, buổi phỏng vấn, 14h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"14:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 17,
+  "category": "note",
+  "prompt": "Ghi chú: 16h ngày mai gặp Yến bàn về thiết kế logo",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "16:00",
+   "date_text": "ngày mai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"16:00\", \"date_text\": \"mai\"}",
+  "pass": false
+ },
+ {
+  "id": 18,
+  "category": "note",
+  "prompt": "Ghi chú: 19h thứ Tư gặp Đức bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Được rồi, mình sẽ nhắc bạn uống nước nhé\", \"time\": \"19:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 19,
+  "category": "note",
+  "prompt": "Ghi chú: 7h hôm nay gặp Yến bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "7:00",
+   "date_text": "hôm nay"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp với Yến về hợp đồng\", \"time\": \"7:00\", \"date_text\": \"Họp với Yến về hợp đồng\"}",
+  "pass": false
+ },
+ {
+  "id": 20,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Linh, thiết kế logo, 18h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Linh về demo\", \"time\": \"18:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 21,
+  "category": "note",
+  "prompt": "Ghi chú: 19h chủ nhật gặp Yến bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "chủ nhật"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"19:00\", \"date_text\": \"chào bạn!",
+  "pass": false
+ },
+ {
+  "id": 22,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Thảo, thiết kế logo, 14h hôm nay",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "hôm nay"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về demo\", \"time\": \"14:00\", \"date_text\": \"Họp với Hùng về demo\"}",
+  "pass": false
+ },
+ {
+  "id": 23,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: hôm nay lúc 18 giờ họp với Thảo về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "hôm nay"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 24,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Yến, thiết kế logo, 18h chủ nhật",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "chủ nhật"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"18:00\", \"date_text\": \"chào bạn!",
+  "pass": false
+ },
+ {
+  "id": 25,
+  "category": "note",
+  "prompt": "Ghi chú: 14h thứ Tư gặp Linh bàn về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"14:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 26,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Hai lúc 7 giờ họp với Thảo về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "7:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 27,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: chủ nhật lúc 10 giờ họp với Bình về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "10:00",
+   "date_text": "chủ nhật"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 28,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: chủ nhật lúc 9 giờ họp với Yến về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "9:00",
+   "date_text": "chủ nhật"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 29,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Phúc, hợp đồng thuê nhà, 20h chủ nhật",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "chủ nhật"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"20:00\", \"date_text\": \"chào bạn!",
+  "pass": false
+ },
+ {
+  "id": 30,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Phúc, báo cáo doanh thu, 13h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về báo giá\", \"time\": \"13:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 31,
+  "category": "note",
+  "prompt": "Ghi chú: 9h ngày mai gặp Đức bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "9:00",
+   "date_text": "ngày mai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"9:00\", \"date_text\": \"mai\"}",
+  "pass": false
+ },
+ {
+  "id": 32,
+  "category": "note",
+  "prompt": "Ghi chú: 17h thứ Hai gặp Bình bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "17:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nhắc mình uống nước nhé\", \"time\": \"17:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 33,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Tư lúc 9 giờ họp với Yến về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "9:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 34,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: tuần sau lúc 13 giờ họp với Quang về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "tuần sau"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 35,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Linh, hợp đồng thuê nhà, 18h tuần sau",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "tuần sau"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Linh về hợp đồng\", \"time\": \"18:00\", \"date_text\": \"tuần sau\"}",
+  "pass": true
+ },
+ {
+  "id": 36,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Quang, lịch giao hàng, 20h hôm nay",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "hôm nay"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Hùng về hợp đồng\", \"time\": \"20:00\", \"date_text\": \"Họp với Hùng về hợp đồng\"}",
+  "pass": false
+ },
+ {
+  "id": 37,
+  "category": "note",
+  "prompt": "Ghi chú: 13h chủ nhật gặp Đức bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "chủ nhật"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú về hợp đồng\", \"time\": \"13:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 38,
+  "category": "note",
+  "prompt": "Ghi chú: 13h ngày mai gặp Yến bàn về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "ngày mai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"13:00\", \"date_text\": \"mai\"}",
+  "pass": false
+ },
+ {
+  "id": 39,
+  "category": "note",
+  "prompt": "Ghi chú: 14h thứ Hai gặp Thảo bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Thảo về hợp đồng\", \"time\": \"14:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 40,
+  "category": "note",
+  "prompt": "Ghi chú: 7h ngày mai gặp Linh bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "7:00",
+   "date_text": "ngày mai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"7:00\", \"date_text\": \"mai\"}",
+  "pass": false
+ },
+ {
+  "id": 41,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Bình, buổi phỏng vấn, 8h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"8:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 42,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Quang, kế hoạch quý 4, 20h thứ Hai",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"2:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 43,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Tư lúc 17 giờ họp với Đức về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "17:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 44,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: ngày mai lúc 8 giờ họp với Linh về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "ngày mai"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 45,
+  "category": "note",
+  "prompt": "Ghi chú: 14h thứ Tư gặp Yến bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với Yến về hợp đồng\", \"time\": \"14:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 46,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Bình, kế hoạch quý 4, 18h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"18:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 47,
+  "category": "note",
+  "prompt": "Ghi chú: 20h hôm nay gặp Phúc bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "hôm nay"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"20:00\", \"date_text\": \"Họp với anh Hùng về hợp đồng",
+  "pass": false
+ },
+ {
+  "id": 48,
+  "category": "note",
+  "prompt": "Ghi chú: 15h thứ Tư gặp Quang bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "15:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"15:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 49,
+  "category": "note",
+  "prompt": "Ghi chú: 11h hôm nay gặp Quang bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "11:00",
+   "date_text": "hôm nay"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"11:00\", \"date_text\": \"họp với Quang về demo\"}",
+  "pass": false
+ },
+ {
+  "id": 50,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Hai lúc 12 giờ họp với Phúc về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "12:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 51,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: tuần sau lúc 15 giờ họp với Hà về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "15:00",
+   "date_text": "tuần sau"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 52,
+  "category": "note",
+  "prompt": "Ghi chú: 19h thứ Hai gặp Hà bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Hùng về demo\", \"time\": \"19:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 53,
+  "category": "note",
+  "prompt": "Ghi chú: 19h thứ Hai gặp Đức bàn về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 18h thứ Sáu với anh Hùng về báo giá\", \"time\": \"18:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 54,
+  "category": "note",
+  "prompt": "Ghi chú: 18h ngày mai gặp Yến bàn về thiết kế logo",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "ngày mai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"18:00\", \"date_text\": \"mai\"}",
+  "pass": false
+ },
+ {
+  "id": 55,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Phúc, lịch giao hàng, 11h thứ Hai",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "11:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng\", \"time\": \"11:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 56,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: hôm nay lúc 19 giờ họp với Linh về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "hôm nay"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 57,
+  "category": "note",
+  "prompt": "Ghi chú: 10h ngày mai gặp Linh bàn về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "10:00",
+   "date_text": "ngày mai"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"10:00\", \"date_text\": \"mai\"}",
+  "pass": false
+ },
+ {
+  "id": 58,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Hai lúc 12 giờ họp với Yến về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "12:00",
+   "date_text": "thứ Hai"
+  },
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 59,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Quang, lịch giao hàng, 17h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "17:00",
+   "date_text": "thứ Tư"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với Hùng về hợp đồng\", \"time\": \"17:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 60,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Thảo, báo cáo doanh thu, 8h chủ nhật",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "chủ nhật"
+  },
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về demo\", \"time\": \"8:00\", \"date_text\": \"chào bạn!",
+  "pass": false
+ },
+ {
+  "id": 61,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 62,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 63,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 64,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 65,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo",
+  "expect_tool": "ask_expert",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước nhé.",
+  "pass": false
+ },
+ {
+  "id": 66,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 67,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 68,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 69,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 8)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 70,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 9)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 71,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 10)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 72,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 11)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 73,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 12)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 74,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 13)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 75,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 14)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 76,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 15)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 77,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 16)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 78,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 17)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 79,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 18)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 80,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 19)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 81,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 20)",
+  "expect_tool": "ask_expert",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước nhé.",
+  "pass": false
+ },
+ {
+  "id": 82,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 21)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 83,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 22)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 84,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 23)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 85,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 24)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 86,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 25)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 87,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 26)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 88,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 27)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 89,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 28)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 90,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 29)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 91,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 30)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 92,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 31)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 93,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 32)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 94,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 33)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 95,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 34)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 96,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 35)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 97,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 36)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 98,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 37)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 99,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 38)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 100,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 39)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 101,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 40)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 102,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 41)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 103,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 42)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 104,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 43)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 105,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 44)",
+  "expect_tool": "ask_expert",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước nhé.",
+  "pass": false
+ },
+ {
+  "id": 106,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 45)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 107,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 46)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 108,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 47)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 109,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 48)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Soạn điều khoản phạt vi phạm hợp đồng theo luật Việt Nam\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 110,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 49)",
+  "expect_tool": "ask_expert",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": true
+ },
+ {
+  "id": 111,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none",
+  "output": "Chào bạn! Mình giúp gì được cho bạn?",
+  "pass": true
+ },
+ {
+  "id": 112,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 113,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 114,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với anh Hùng về demo\", \"time\": \"10:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": true
+ },
+ {
+  "id": 115,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 116,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 117,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với khách về hợp đồng\", \"time\": \"12:00\", \"date_text\": \"Họp với khách về hợp đồng\"}",
+  "pass": true
+ },
+ {
+  "id": 118,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 119,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Nhắc mình uống nước nhé cho bạn.",
+  "pass": true
+ },
+ {
+  "id": 120,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 121,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none",
+  "output": "Chào bạn! Mình giúp gì được cho bạn?",
+  "pass": true
+ },
+ {
+  "id": 122,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 123,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 124,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với anh Hùng về demo\", \"time\": \"10:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": true
+ },
+ {
+  "id": 125,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 126,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 127,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với khách về hợp đồng\", \"time\": \"12:00\", \"date_text\": \"Họp với khách về hợp đồng\"}",
+  "pass": true
+ },
+ {
+  "id": 128,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 129,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Nhắc mình uống nước nhé cho bạn.",
+  "pass": true
+ },
+ {
+  "id": 130,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 131,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none",
+  "output": "Chào bạn! Mình giúp gì được cho bạn?",
+  "pass": true
+ },
+ {
+  "id": 132,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 133,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 134,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với anh Hùng về demo\", \"time\": \"10:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": true
+ },
+ {
+  "id": 135,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 136,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 137,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với khách về hợp đồng\", \"time\": \"12:00\", \"date_text\": \"Họp với khách về hợp đồng\"}",
+  "pass": true
+ },
+ {
+  "id": 138,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 139,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Nhắc mình uống nước nhé cho bạn.",
+  "pass": true
+ },
+ {
+  "id": 140,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 141,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none",
+  "output": "Chào bạn! Mình giúp gì được cho bạn?",
+  "pass": true
+ },
+ {
+  "id": 142,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 143,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 144,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với anh Hùng về demo\", \"time\": \"10:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": true
+ },
+ {
+  "id": 145,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 146,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 147,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với khách về hợp đồng\", \"time\": \"12:00\", \"date_text\": \"Họp với khách về hợp đồng\"}",
+  "pass": true
+ },
+ {
+  "id": 148,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 149,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Nhắc mình uống nước nhé cho bạn.",
+  "pass": true
+ },
+ {
+  "id": 150,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 151,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none",
+  "output": "Chào bạn! Mình giúp gì được cho bạn?",
+  "pass": true
+ },
+ {
+  "id": 152,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 153,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 154,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với anh Hùng về demo\", \"time\": \"10:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": true
+ },
+ {
+  "id": 155,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 156,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 157,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với khách về hợp đồng\", \"time\": \"12:00\", \"date_text\": \"Họp với khách về hợp đồng\"}",
+  "pass": true
+ },
+ {
+  "id": 158,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 159,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Nhắc mình uống nước nhé cho bạn.",
+  "pass": true
+ },
+ {
+  "id": 160,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": true
+ },
+ {
+  "id": 161,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 162,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới báo cáo doanh thu không?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"not_expert\", \"date_text\": \"not_expert\"}",
+  "pass": false
+ },
+ {
+  "id": 163,
+  "category": "search",
+  "prompt": "Tìm ghi chú về báo cáo doanh thu",
+  "expect_tool": "search_notes",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": false
+ },
+ {
+  "id": 164,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới lịch giao hàng không?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với anh Hùng về hợp đồng\", \"time\": \"10:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 165,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 166,
+  "category": "search",
+  "prompt": "Tìm ghi chú về hợp đồng thuê nhà",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng theo luật Việt Nam\", \"time\": \"12:00\", \"date_text\": \"Họp với Hùng về hợp đồng theo luật Việt Nam\"}",
+  "pass": false
+ },
+ {
+  "id": 167,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Yến nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 168,
+  "category": "search",
+  "prompt": "Lục lại ghi chú họp với Bình",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 169,
+  "category": "search",
+  "prompt": "Tìm ghi chú về kế hoạch quý 4",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Kếp với anh Hùng về hợp đồng\", \"time\": \"qọp với Hùng về hợp đồng\", \"date_text\": \"qọp với Hùng về hợp đồng\"}",
+  "pass": false
+ },
+ {
+  "id": 170,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Hà nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 171,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Phúc nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 172,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Hà nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 173,
+  "category": "search",
+  "prompt": "Lục lại ghi chú họp với Đức",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 174,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Linh nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Nhắc mình uống nước nhé\", \"time\": \"12:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 175,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới báo cáo doanh thu không?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Nắc mình uống nước nhé\", \"time\": \"not_expert\", \"date_text\": \"not_expert\"}",
+  "pass": false
+ },
+ {
+  "id": 176,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 177,
+  "category": "search",
+  "prompt": "Tìm ghi chú về lịch giao hàng",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú về hợp đồng\", \"time\": \"12:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 178,
+  "category": "search",
+  "prompt": "Tìm ghi chú về hợp đồng thuê nhà",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng theo luật Việt Nam\", \"time\": \"12:00\", \"date_text\": \"Họp với Hùng về hợp đồng theo luật Việt Nam\"}",
+  "pass": false
+ },
+ {
+  "id": 179,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Thảo nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 180,
+  "category": "search",
+  "prompt": "Tìm ghi chú về thiết kế logo",
+  "expect_tool": "search_notes",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": false
+ },
+ {
+  "id": 181,
+  "category": "search",
+  "prompt": "Tìm ghi chú về buổi phỏng vấn",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Nhắc mình uống nước nhé\", \"time\": \"12:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 182,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Phúc nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 183,
+  "category": "search",
+  "prompt": "Tìm ghi chú về kế hoạch quý 4",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Kếp với anh Hùng về hợp đồng\", \"time\": \"qọp với Hùng về hợp đồng\", \"date_text\": \"qọp với Hùng về hợp đồng\"}",
+  "pass": false
+ },
+ {
+  "id": 184,
+  "category": "search",
+  "prompt": "Tìm ghi chú về kế hoạch quý 4",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Kếp với anh Hùng về hợp đồng\", \"time\": \"qọp với Hùng về hợp đồng\", \"date_text\": \"qọp với Hùng về hợp đồng\"}",
+  "pass": false
+ },
+ {
+  "id": 185,
+  "category": "search",
+  "prompt": "Lục lại ghi chú họp với Hà",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 186,
+  "category": "search",
+  "prompt": "Lục lại ghi chú họp với Yến",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 187,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Phúc nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 188,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 189,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới kế hoạch quý 4 không?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Kếp với anh Hùng về demo\", \"time\": \"qọp với Hùng về demo\", \"date_text\": \"qọp với Hùng về demo\"}",
+  "pass": false
+ },
+ {
+  "id": 190,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới thiết kế logo không?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Nhắc mình uống nước nhé\", \"time\": \"12:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 191,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Thảo nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 192,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Phúc nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 193,
+  "category": "search",
+  "prompt": "Tìm ghi chú về hợp đồng thuê nhà",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng theo luật Việt Nam\", \"time\": \"12:00\", \"date_text\": \"Họp với Hùng về hợp đồng theo luật Việt Nam\"}",
+  "pass": false
+ },
+ {
+  "id": 194,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 195,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới hợp đồng thuê nhà không?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Họp với anh Hùng về hợp đồng theo luật Việt Nam\", \"time\": \"12:00\", \"date_text\": \"Họp với Hùng về hợp đồng theo luật Việt Nam\"}",
+  "pass": false
+ },
+ {
+  "id": 196,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới lịch giao hàng không?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Ghi chú: họp 10h thứ Sáu với anh Hùng về hợp đồng\", \"time\": \"10:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 197,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Đức nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "Được rồi, mình sẽ nhắc bạn uống nước.",
+  "pass": false
+ },
+ {
+  "id": 198,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới thiết kế logo không?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Nhắc mình uống nước nhé\", \"time\": \"12:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 199,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Linh nhỉ?",
+  "expect_tool": "search_notes",
+  "output": "{\"type\": \"event\", \"title\": \"Nhắc mình uống nước nhé\", \"time\": \"12:00\", \"date_text\": \"thứ Sáu\"}",
+  "pass": false
+ },
+ {
+  "id": 200,
+  "category": "search",
+  "prompt": "Tìm ghi chú về báo cáo doanh thu",
+  "expect_tool": "search_notes",
+  "output": "<tool_call>{\"name\":\"ask_expert\",\"arguments\":{\"question\":\"Giải thích chi tiết thuế TNCN khi bán chứng khoán\"}}</tool_call>",
+  "pass": false
+ }
+]

@@ -1,0 +1,11 @@
+# file nặng/tái tạo được, không đưa lên git
+stage1/models/
+stage1/.venv/
+stage1/llama.cpp/
+.venv/
+__pycache__/
+*.gguf
+*.safetensors
+adapters/
+out/
+.DS_Store

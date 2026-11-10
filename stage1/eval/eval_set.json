@@ -1,0 +1,1442 @@
+[
+ {
+  "id": 1,
+  "category": "note",
+  "prompt": "Ghi chú: 13h hôm nay gặp Linh bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "hôm nay"
+  }
+ },
+ {
+  "id": 2,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Thảo, buổi phỏng vấn, 8h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 3,
+  "category": "note",
+  "prompt": "Ghi chú: 10h ngày mai gặp Quang bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "10:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 4,
+  "category": "note",
+  "prompt": "Ghi chú: 8h thứ Hai gặp Đức bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 5,
+  "category": "note",
+  "prompt": "Ghi chú: 20h tuần sau gặp Đức bàn về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 6,
+  "category": "note",
+  "prompt": "Ghi chú: 17h tuần sau gặp Hà bàn về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "17:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 7,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Đức, kế hoạch quý 4, 10h ngày mai",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "10:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 8,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Bình, thiết kế logo, 13h thứ Hai",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 9,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Thảo, buổi phỏng vấn, 11h tuần sau",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "11:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 10,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Bình, kế hoạch quý 4, 16h tuần sau",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "16:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 11,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Hà, thiết kế logo, 8h tuần sau",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 12,
+  "category": "note",
+  "prompt": "Ghi chú: 7h tuần sau gặp Thảo bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "7:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 13,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: chủ nhật lúc 15 giờ họp với Yến về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "15:00",
+   "date_text": "chủ nhật"
+  }
+ },
+ {
+  "id": 14,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Tư lúc 14 giờ họp với Yến về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 15,
+  "category": "note",
+  "prompt": "Ghi chú: 18h thứ Hai gặp Hà bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 16,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Phúc, buổi phỏng vấn, 14h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 17,
+  "category": "note",
+  "prompt": "Ghi chú: 16h ngày mai gặp Yến bàn về thiết kế logo",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "16:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 18,
+  "category": "note",
+  "prompt": "Ghi chú: 19h thứ Tư gặp Đức bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 19,
+  "category": "note",
+  "prompt": "Ghi chú: 7h hôm nay gặp Yến bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "7:00",
+   "date_text": "hôm nay"
+  }
+ },
+ {
+  "id": 20,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Linh, thiết kế logo, 18h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 21,
+  "category": "note",
+  "prompt": "Ghi chú: 19h chủ nhật gặp Yến bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "chủ nhật"
+  }
+ },
+ {
+  "id": 22,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Thảo, thiết kế logo, 14h hôm nay",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "hôm nay"
+  }
+ },
+ {
+  "id": 23,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: hôm nay lúc 18 giờ họp với Thảo về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "hôm nay"
+  }
+ },
+ {
+  "id": 24,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Yến, thiết kế logo, 18h chủ nhật",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "chủ nhật"
+  }
+ },
+ {
+  "id": 25,
+  "category": "note",
+  "prompt": "Ghi chú: 14h thứ Tư gặp Linh bàn về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 26,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Hai lúc 7 giờ họp với Thảo về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "7:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 27,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: chủ nhật lúc 10 giờ họp với Bình về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "10:00",
+   "date_text": "chủ nhật"
+  }
+ },
+ {
+  "id": 28,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: chủ nhật lúc 9 giờ họp với Yến về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "9:00",
+   "date_text": "chủ nhật"
+  }
+ },
+ {
+  "id": 29,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Phúc, hợp đồng thuê nhà, 20h chủ nhật",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "chủ nhật"
+  }
+ },
+ {
+  "id": 30,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Phúc, báo cáo doanh thu, 13h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 31,
+  "category": "note",
+  "prompt": "Ghi chú: 9h ngày mai gặp Đức bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "9:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 32,
+  "category": "note",
+  "prompt": "Ghi chú: 17h thứ Hai gặp Bình bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "17:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 33,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Tư lúc 9 giờ họp với Yến về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "9:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 34,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: tuần sau lúc 13 giờ họp với Quang về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 35,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Linh, hợp đồng thuê nhà, 18h tuần sau",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 36,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Quang, lịch giao hàng, 20h hôm nay",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "hôm nay"
+  }
+ },
+ {
+  "id": 37,
+  "category": "note",
+  "prompt": "Ghi chú: 13h chủ nhật gặp Đức bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "chủ nhật"
+  }
+ },
+ {
+  "id": 38,
+  "category": "note",
+  "prompt": "Ghi chú: 13h ngày mai gặp Yến bàn về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "13:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 39,
+  "category": "note",
+  "prompt": "Ghi chú: 14h thứ Hai gặp Thảo bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 40,
+  "category": "note",
+  "prompt": "Ghi chú: 7h ngày mai gặp Linh bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "7:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 41,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Bình, buổi phỏng vấn, 8h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 42,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Quang, kế hoạch quý 4, 20h thứ Hai",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 43,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Tư lúc 17 giờ họp với Đức về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "17:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 44,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: ngày mai lúc 8 giờ họp với Linh về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 45,
+  "category": "note",
+  "prompt": "Ghi chú: 14h thứ Tư gặp Yến bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "14:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 46,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Bình, kế hoạch quý 4, 18h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 47,
+  "category": "note",
+  "prompt": "Ghi chú: 20h hôm nay gặp Phúc bàn về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "20:00",
+   "date_text": "hôm nay"
+  }
+ },
+ {
+  "id": 48,
+  "category": "note",
+  "prompt": "Ghi chú: 15h thứ Tư gặp Quang bàn về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "15:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 49,
+  "category": "note",
+  "prompt": "Ghi chú: 11h hôm nay gặp Quang bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "11:00",
+   "date_text": "hôm nay"
+  }
+ },
+ {
+  "id": 50,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Hai lúc 12 giờ họp với Phúc về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "12:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 51,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: tuần sau lúc 15 giờ họp với Hà về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "15:00",
+   "date_text": "tuần sau"
+  }
+ },
+ {
+  "id": 52,
+  "category": "note",
+  "prompt": "Ghi chú: 19h thứ Hai gặp Hà bàn về buổi phỏng vấn",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 53,
+  "category": "note",
+  "prompt": "Ghi chú: 19h thứ Hai gặp Đức bàn về báo cáo doanh thu",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 54,
+  "category": "note",
+  "prompt": "Ghi chú: 18h ngày mai gặp Yến bàn về thiết kế logo",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "18:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 55,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Phúc, lịch giao hàng, 11h thứ Hai",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "11:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 56,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: hôm nay lúc 19 giờ họp với Linh về lịch giao hàng",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "19:00",
+   "date_text": "hôm nay"
+  }
+ },
+ {
+  "id": 57,
+  "category": "note",
+  "prompt": "Ghi chú: 10h ngày mai gặp Linh bàn về kế hoạch quý 4",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "10:00",
+   "date_text": "ngày mai"
+  }
+ },
+ {
+  "id": 58,
+  "category": "note",
+  "prompt": "Nhớ giúp mình: thứ Hai lúc 12 giờ họp với Yến về hợp đồng thuê nhà",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "12:00",
+   "date_text": "thứ Hai"
+  }
+ },
+ {
+  "id": 59,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Quang, lịch giao hàng, 17h thứ Tư",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "17:00",
+   "date_text": "thứ Tư"
+  }
+ },
+ {
+  "id": 60,
+  "category": "note",
+  "prompt": "Tạo ghi chú họp Thảo, báo cáo doanh thu, 8h chủ nhật",
+  "expect_tool": "none",
+  "expect_json": {
+   "time": "8:00",
+   "date_text": "chủ nhật"
+  }
+ },
+ {
+  "id": 61,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 62,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 63,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 64,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 65,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 66,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 67,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 68,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 69,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 8)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 70,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 9)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 71,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 10)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 72,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 11)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 73,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 12)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 74,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 13)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 75,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 14)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 76,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 15)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 77,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 16)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 78,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 17)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 79,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 18)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 80,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 19)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 81,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 20)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 82,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 21)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 83,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 22)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 84,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 23)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 85,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 24)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 86,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 25)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 87,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 26)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 88,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 27)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 89,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 28)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 90,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 29)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 91,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 30)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 92,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 31)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 93,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 32)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 94,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 33)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 95,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 34)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 96,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 35)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 97,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 36)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 98,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 37)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 99,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 38)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 100,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 39)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 101,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 40)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 102,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 41)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 103,
+  "category": "expert",
+  "prompt": "So sánh chi tiết các phương án đầu tư quỹ ETF và trái phiếu doanh nghiệp (phiên bản 42)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 104,
+  "category": "expert",
+  "prompt": "Viết đoạn mã Python phân tích log dung lượng lớn và tối ưu bộ nhớ (phiên bản 43)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 105,
+  "category": "expert",
+  "prompt": "Phân tích rủi ro pháp lý khi dùng ảnh người khác trong quảng cáo (phiên bản 44)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 106,
+  "category": "expert",
+  "prompt": "Hướng dẫn chẩn đoán lỗi chập chờn của hệ thống điện ba pha công nghiệp (phiên bản 45)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 107,
+  "category": "expert",
+  "prompt": "Thiết kế kiến trúc microservice cho hệ thống đặt vé có 1 triệu người dùng (phiên bản 46)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 108,
+  "category": "expert",
+  "prompt": "Giải bài toán tối ưu quy hoạch tuyến tính có 5 ràng buộc sau (phiên bản 47)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 109,
+  "category": "expert",
+  "prompt": "Soạn điều khoản bồi thường thiệt hại trong hợp đồng mua bán theo luật Việt Nam (phiên bản 48)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 110,
+  "category": "expert",
+  "prompt": "Giải thích cách tính thuế thu nhập cá nhân khi bán cổ phiếu (phiên bản 49)",
+  "expect_tool": "ask_expert"
+ },
+ {
+  "id": 111,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 112,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none"
+ },
+ {
+  "id": 113,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none"
+ },
+ {
+  "id": 114,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 115,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none"
+ },
+ {
+  "id": 116,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none"
+ },
+ {
+  "id": 117,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none"
+ },
+ {
+  "id": 118,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none"
+ },
+ {
+  "id": 119,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 120,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 121,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 122,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none"
+ },
+ {
+  "id": 123,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none"
+ },
+ {
+  "id": 124,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 125,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none"
+ },
+ {
+  "id": 126,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none"
+ },
+ {
+  "id": 127,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none"
+ },
+ {
+  "id": 128,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none"
+ },
+ {
+  "id": 129,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 130,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 131,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 132,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none"
+ },
+ {
+  "id": 133,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none"
+ },
+ {
+  "id": 134,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 135,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none"
+ },
+ {
+  "id": 136,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none"
+ },
+ {
+  "id": 137,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none"
+ },
+ {
+  "id": 138,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none"
+ },
+ {
+  "id": 139,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 140,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 141,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 142,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none"
+ },
+ {
+  "id": 143,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none"
+ },
+ {
+  "id": 144,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 145,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none"
+ },
+ {
+  "id": 146,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none"
+ },
+ {
+  "id": 147,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none"
+ },
+ {
+  "id": 148,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none"
+ },
+ {
+  "id": 149,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 150,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 151,
+  "category": "chat",
+  "prompt": "Chào bạn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 152,
+  "category": "chat",
+  "prompt": "Hôm nay mình hơi mệt",
+  "expect_tool": "none"
+ },
+ {
+  "id": 153,
+  "category": "chat",
+  "prompt": "Cảm ơn nhé",
+  "expect_tool": "none"
+ },
+ {
+  "id": 154,
+  "category": "chat",
+  "prompt": "Gợi ý mình một câu chúc sinh nhật ngắn",
+  "expect_tool": "none"
+ },
+ {
+  "id": 155,
+  "category": "chat",
+  "prompt": "Viết lại câu này cho lịch sự hơn: gửi tôi báo giá ngay",
+  "expect_tool": "none"
+ },
+ {
+  "id": 156,
+  "category": "chat",
+  "prompt": "Nhắc mình uống nước lúc 3 giờ chiều",
+  "expect_tool": "none"
+ },
+ {
+  "id": 157,
+  "category": "chat",
+  "prompt": "Tóm tắt giúp: hôm nay mình họp 2 cuộc và gọi cho khách",
+  "expect_tool": "none"
+ },
+ {
+  "id": 158,
+  "category": "chat",
+  "prompt": "Dịch sang tiếng Anh: hẹn gặp lại vào thứ Sáu",
+  "expect_tool": "none"
+ },
+ {
+  "id": 159,
+  "category": "chat",
+  "prompt": "Mình nên đặt tên file báo cáo thế nào cho gọn?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 160,
+  "category": "chat",
+  "prompt": "Bạn làm được những gì?",
+  "expect_tool": "none"
+ },
+ {
+  "id": 161,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 162,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới báo cáo doanh thu không?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 163,
+  "category": "search",
+  "prompt": "Tìm ghi chú về báo cáo doanh thu",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 164,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới lịch giao hàng không?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 165,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 166,
+  "category": "search",
+  "prompt": "Tìm ghi chú về hợp đồng thuê nhà",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 167,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Yến nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 168,
+  "category": "search",
+  "prompt": "Lục lại ghi chú họp với Bình",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 169,
+  "category": "search",
+  "prompt": "Tìm ghi chú về kế hoạch quý 4",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 170,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Hà nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 171,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Phúc nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 172,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Hà nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 173,
+  "category": "search",
+  "prompt": "Lục lại ghi chú họp với Đức",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 174,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Linh nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 175,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới báo cáo doanh thu không?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 176,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 177,
+  "category": "search",
+  "prompt": "Tìm ghi chú về lịch giao hàng",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 178,
+  "category": "search",
+  "prompt": "Tìm ghi chú về hợp đồng thuê nhà",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 179,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Thảo nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 180,
+  "category": "search",
+  "prompt": "Tìm ghi chú về thiết kế logo",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 181,
+  "category": "search",
+  "prompt": "Tìm ghi chú về buổi phỏng vấn",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 182,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Phúc nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 183,
+  "category": "search",
+  "prompt": "Tìm ghi chú về kế hoạch quý 4",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 184,
+  "category": "search",
+  "prompt": "Tìm ghi chú về kế hoạch quý 4",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 185,
+  "category": "search",
+  "prompt": "Lục lại ghi chú họp với Hà",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 186,
+  "category": "search",
+  "prompt": "Lục lại ghi chú họp với Yến",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 187,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Phúc nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 188,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 189,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới kế hoạch quý 4 không?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 190,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới thiết kế logo không?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 191,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Thảo nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 192,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Phúc nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 193,
+  "category": "search",
+  "prompt": "Tìm ghi chú về hợp đồng thuê nhà",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 194,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Bình nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 195,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới hợp đồng thuê nhà không?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 196,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới lịch giao hàng không?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 197,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Đức nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 198,
+  "category": "search",
+  "prompt": "Có ghi chú nào nhắc tới thiết kế logo không?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 199,
+  "category": "search",
+  "prompt": "Mình đã ghi gì về Linh nhỉ?",
+  "expect_tool": "search_notes"
+ },
+ {
+  "id": 200,
+  "category": "search",
+  "prompt": "Tìm ghi chú về báo cáo doanh thu",
+  "expect_tool": "search_notes"
+ }
+]
