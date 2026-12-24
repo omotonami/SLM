@@ -49,9 +49,11 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 
 ## Chặng 4 – App & thiết bị ⬜
 - ⬜ Chốt RAM tối thiểu, tier thiết bị
-- ⬜ Tích hợp llama.cpp (thinking tắt), tool-call router
+- ✅ APK 0.1: llama.cpp + lõi SLM + ghi chú + thêm vào Lịch (android/)
 - ⬜ Kết nối `ask_expert` tới model lớn (chốt model & vị trí server)
-- ⬜ Test thật Android/iOS
+- ▶️ **Chạy thử APK trên máy Android thật** (tốc độ, RAM, pin)
+- ⬜ Đưa kho Wikipedia lên điện thoại
+- ⬜ iOS
 
 ## Chặng 5 (v2) – Merge & tối ưu ⏸
 - ⏸ Merge LoRA chung vào base, quantize lại, đo lại

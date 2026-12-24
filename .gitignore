@@ -15,3 +15,5 @@ stage3/out/
 __pycache__/
 stage3/kho_kien_thuc.db*
 stage3/tai_ve/
+*.apk
+*.keystore

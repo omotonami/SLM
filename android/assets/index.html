@@ -1,0 +1,50 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SLM Việt</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231d;--mut:#5c6b62;--line:#d9e0da;--acc:#0b6b4f;--me:#dcefe6;--warn:#9a4b00}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+nav{display:flex;border-bottom:1px solid var(--line);background:var(--card)}nav button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;min-height:48px;background:none}nav [aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+section{flex:1;min-height:0;display:flex;flex-direction:column}[hidden]{display:none!important}
+.sc{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:88%;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--me);border-color:transparent}.t{font-size:13px;color:var(--mut);margin-bottom:2px}.err{color:var(--warn)}.m button{margin-top:8px;display:block}
+form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg)}
+input[type=text]{flex:1;min-width:0;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;padding:8px 14px;min-height:44px}.p{background:var(--acc);color:#fff;border:0;font-weight:600}button:disabled{opacity:.5}
+.n{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}.n div{flex:1;min-width:0;overflow-wrap:anywhere}.n small{color:var(--mut);display:block}.d div{text-decoration:line-through;color:var(--mut)}.n input{width:24px;height:24px}
+#setup{padding:32px 24px;gap:14px;overflow:auto}#setup h1{font-size:24px;line-height:1.25;margin:0}#setup p{margin:0}progress{width:100%;height:10px;accent-color:var(--acc)}
+</style>
+<section id="setup" hidden><h1>Tải model một lần, sau đó dùng không cần mạng</h1><p>File nặng 1,28 GB, nên dùng Wi-Fi. Giữ app mở trong lúc tải. Mất mạng thì bấm lại để tải tiếp.</p><p id="ram"></p>
+<button class="p" id="dl">Tải model</button><button id="pk">Chọn file có sẵn trên máy</button><p id="st" aria-live="polite"></p><progress id="pg" max="100" value="0" hidden></progress></section>
+<nav id="nav" role="tablist" hidden><button role="tab" id="t1" aria-selected="true">Trò chuyện</button><button role="tab" id="t2" aria-selected="false">Ghi chú</button></nav>
+<section id="chat" hidden><div class="sc" id="log" aria-live="polite"></div><form id="f"><input type="text" id="i" aria-label="Tin nhắn" placeholder="Nhắn gì đó…" autocomplete="off"><button class="p" id="b">Gửi</button></form></section>
+<section id="notes" hidden><div class="sc" id="ns" style="gap:0"></div></section>
+<script src="data.js"></script><script src="core.js"></script>
+<script>
+const $=x=>document.getElementById(x),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},log=$('log');
+let N=[];try{N=JSON.parse(A.load())}catch(e){}let hist=[],seq=0;const wait={};
+function onLlm(id,ok,s){const w=wait[id];delete wait[id];if(w)ok?w[0](s):w[1](Error(s))}
+const llm=(messages,max,temp)=>new Promise((r,j)=>{wait[++seq]=[r,j];A.llm(seq,JSON.stringify({messages,max_tokens:max||220,temperature:temp||0,cache_prompt:true,chat_template_kwargs:{enable_thinking:false}}))}).then(s=>{const m=JSON.parse(s).choices[0].message;return((m.content||'')+(m.tool_calls||[]).map(t=>'<tool_call>'+JSON.stringify(t.function)).join('')).trim()});
+function add(t,c,h){const d=el('div','m '+(c||''));if(h)d.append(el('div','t',h));d.append(document.createTextNode(t));log.append(d);log.scrollTop=1e9;return d}
+const when=n=>[n.time,n.date_text,n.date&&n.date.split('-').reverse().join('/')].filter(Boolean).join(' · ');
+const key=n=>(n.done?'1':'0')+(n.date||'9')+(n.time||'99:99').padStart(5,'0');
+function keep(){if(!A.save(JSON.stringify(N)))add('Không lưu được ghi chú, kiểm tra bộ nhớ máy.','err');draw()}
+function draw(){$('ns').replaceChildren(...(N.length?[...N].sort((a,b)=>key(a)<key(b)?-1:1).map(n=>{const e=el('div','n'+(n.done?' d':'')),c=el('input');c.type='checkbox';c.checked=n.done;c.setAttribute('aria-label','Xong: '+n.title);c.onchange=()=>{n.done=!n.done;keep()};
+const d=el('div','',n.title);d.append(el('small','',when(n)||'Không có ngày'));const x=el('button','','Xóa');x.setAttribute('aria-label','Xóa: '+n.title);x.onclick=()=>{N=N.filter(m=>m!==n);keep()};e.append(c,d,x);return e}):[el('p','','Chưa có ghi chú nào. Thử nhắn "mai 9h họp với khách".')]))}
+function tab(k){$('chat').hidden=k!=1;$('notes').hidden=k!=2;$('t1').setAttribute('aria-selected',k==1);$('t2').setAttribute('aria-selected',k==2);if(k==2)draw()}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+async function expert(t,btn){btn.disabled=true;const w=add('Đang viết…');try{const o=await llm([{role:'system',content:'Trả lời bằng tiếng Việt, ngắn gọn, có cấu trúc. Nói rõ chỗ không chắc chắn. Không bịa số liệu hay điều luật.'},{role:'user',content:t}],600,.3);w.remove();add(o.replace(/\*\*/g,''),'','Model nhỏ trả lời, dễ sai. Đừng dựa vào cho việc luật, thuế, y tế.')}catch(e){w.remove();add('Lỗi: '+e.message,'err')}btn.disabled=false}
+async function send(t){const now=new Date(),o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
+if(r.route=='expert'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
+if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso(now)+'T'+now.toTimeString().slice(0,8),done:false,type:r.type,title:r.title,time:r.time,date_text:r.date_text,date:r.date,raw:r.raw};N.push(n);keep();const m=add(n.title+(when(n)?'\n'+when(n):''),'','Đã lưu ghi chú');
+if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
+else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn')}
+else if(r.route=='expert'){const m=add('Câu này khó, cần model lớn. Bản trên điện thoại chưa nối model lớn.');const b=el('button','','Vẫn thử trả lời');b.onclick=()=>expert(t,b);m.append(b)}
+else{hist.push([t,r.answer]);hist=hist.slice(-3);add(r.answer||'…','',Core.isFact(t)?'Trả lời theo trí nhớ của model, có thể sai':'')}log.scrollTop=1e9}
+$('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
+async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();
+try{await llm(Core.messages('chào'),4);w.remove();add('Sẵn sàng sau '+Math.round((Date.now()-t0)/1000)+' giây. Mình chạy ngay trên máy này, không cần mạng.\nThử nhắn "mai 9h họp với khách" hoặc "mai mình có lịch gì".')}catch(e){w.remove();const m=add('Không chạy được model: '+e.message,'err'),b=el('button','','Thử lại');b.onclick=start;m.append(b);return}$('b').disabled=false}
+function onProgress(t,p){$('st').textContent=t+': '+p+'%';$('pg').hidden=false;$('pg').value=p;$('dl').disabled=$('pk').disabled=true}
+function onModel(ok,err){$('dl').disabled=$('pk').disabled=false;$('pg').hidden=true;$('st').textContent=err;$('st').className=err?'err':'';if(ok&&!err)start()}
+if(A.hasModel())start();else{$('setup').hidden=false;const r=+A.ram();$('ram').textContent='RAM máy này: '+r+' GB.'+(r<3.5?' Có thể không đủ, nên có từ 4 GB.':'')}
+$('dl').onclick=()=>{onProgress('Đang kết nối',0);A.getModel()};$('pk').onclick=()=>A.pick();
+</script></html>

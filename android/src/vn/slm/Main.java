@@ -1,0 +1,86 @@
+package vn.slm;
+import android.app.*; import android.content.*; import android.net.Uri; import android.os.*; import android.provider.*; import android.view.*; import android.webkit.*;
+import java.io.*; import java.net.*; import java.nio.charset.StandardCharsets; import java.security.MessageDigest; import java.util.*; import java.util.concurrent.*;
+import org.json.JSONObject;
+
+/** Vỏ app: tải model, chạy llama-server trên 127.0.0.1, làm cầu nối cho giao diện (assets/index.html). */
+public class Main extends Activity {
+  static final String URL_ = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf";
+  static final String SHA = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"; static final long SIZE = 1280835840L; static final int PORT = 18090;
+  WebView web; File dir, model; volatile java.lang.Process proc; volatile boolean busy; final ExecutorService io = Executors.newCachedThreadPool(); final Object lock = new Object();
+
+  @Override public void onCreate(Bundle b) {
+    super.onCreate(b); dir = getExternalFilesDir(null) != null ? getExternalFilesDir(null) : getFilesDir(); model = new File(dir, "model.gguf");
+    web = new WebView(this); web.getSettings().setJavaScriptEnabled(true); web.addJavascriptInterface(new Api(), "A");
+    web.setWebViewClient(new WebViewClient() { @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; } });
+    setContentView(web); web.loadUrl("file:///android_asset/index.html");
+  }
+  @Override public void onDestroy() { if (proc != null) proc.destroy(); io.shutdownNow(); web.destroy(); super.onDestroy(); }
+  void js(final String fn, final Object... a) {
+    StringBuilder s = new StringBuilder(fn + "("); for (int i = 0; i < a.length; i++) s.append(i > 0 ? "," : "").append(a[i] instanceof String ? JSONObject.quote((String) a[i]) : String.valueOf(a[i]));
+    final String c = s.append(")").toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"); runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(c, null); } });
+  }
+  static String read(InputStream in) throws IOException { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); in.close(); return new String(o.toByteArray(), StandardCharsets.UTF_8); }
+  void screenOn(final boolean on) { runOnUiThread(new Runnable() { public void run() { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); } }); }
+
+  /** Kiểm tra mã SHA-256 rồi mới đổi tên thành model.gguf, tránh chạy file hỏng. */
+  void finish(File p) throws Exception {
+    MessageDigest d = MessageDigest.getInstance("SHA-256"); InputStream in = new FileInputStream(p); byte[] b = new byte[1 << 20]; int n; long done = 0; int last = -1;
+    while ((n = in.read(b)) > 0) { d.update(b, 0, n); done += n; int pc = (int) (done * 100 / SIZE); if (pc != last) { last = pc; js("onProgress", "Đang kiểm tra file", pc); } }
+    in.close(); StringBuilder h = new StringBuilder(); for (byte x : d.digest()) h.append(String.format("%02x", x));
+    if (!h.toString().equals(SHA)) { p.delete(); throw new IOException("File model không đúng hoặc bị hỏng. Cần đúng file Qwen3.5-2B-Q4_K_M.gguf của unsloth."); }
+    if (!p.renameTo(model)) throw new IOException("Không lưu được model"); js("onModel", true, "");
+  }
+  void download() throws Exception {
+    File p = new File(dir, "model.part"); int fails = 0;
+    if (dir.getUsableSpace() + p.length() < SIZE + 300000000L) throw new IOException("Máy cần trống ít nhất 1,6 GB");
+    while (p.length() < SIZE) {
+      HttpURLConnection c = null; long before = p.length();
+      try {
+        c = (HttpURLConnection) new URL(URL_).openConnection(); c.setConnectTimeout(20000); c.setReadTimeout(30000); c.setRequestProperty("Range", "bytes=" + before + "-");
+        int code = c.getResponseCode(); if (code != 206 && !(code == 200 && before == 0)) throw new IOException("Máy chủ trả mã " + code);
+        InputStream in = c.getInputStream(); FileOutputStream o = new FileOutputStream(p, true); byte[] b = new byte[1 << 17]; int n; long got = before, t = 0;
+        try { while ((n = in.read(b)) > 0) { o.write(b, 0, n); got += n; if (System.currentTimeMillis() - t > 400) { t = System.currentTimeMillis(); js("onProgress", "Đang tải model", (int) (got * 100 / SIZE)); } } } finally { o.close(); in.close(); }
+      } catch (IOException e) { if (p.length() > before) fails = 0; if (++fails > 6) throw new IOException("Mất mạng khi tải (" + e.getMessage() + "). Bấm lại để tải tiếp."); Thread.sleep(3000); }
+      finally { if (c != null) c.disconnect(); }
+    }
+    finish(p);
+  }
+  void job(final Callable<Void> c) { if (busy) return; busy = true; screenOn(true); io.execute(new Runnable() { public void run() { try { c.call(); } catch (Exception e) { js("onModel", model.exists(), String.valueOf(e.getMessage())); } finally { busy = false; screenOn(false); } } }); }
+  @Override protected void onActivityResult(int q, int r, final Intent d) {
+    if (q != 7 || r != RESULT_OK || d == null || d.getData() == null) return; final Uri u = d.getData();
+    job(new Callable<Void>() { public Void call() throws Exception {
+      File p = new File(dir, "model.part"); InputStream in = getContentResolver().openInputStream(u); FileOutputStream o = new FileOutputStream(p); byte[] b = new byte[1 << 20]; int n, last = -1; long got = 0;
+      while ((n = in.read(b)) > 0) { o.write(b, 0, n); got += n; int pc = (int) Math.min(100, got * 100 / SIZE); if (pc != last) { last = pc; js("onProgress", "Đang chép file", pc); } }
+      o.close(); in.close(); finish(p); return null; } });
+  }
+  boolean healthy() { try { HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + PORT + "/health").openConnection(Proxy.NO_PROXY); c.setConnectTimeout(800); c.setReadTimeout(1500); return c.getResponseCode() == 200; } catch (IOException e) { return false; } }
+  boolean alive() { try { proc.exitValue(); return false; } catch (IllegalThreadStateException e) { return true; } }
+  /** Đọc log của server liên tục (không đọc thì tiến trình con bị nghẽn), chỉ giữ phần đầu 200 KB. */
+  void pump(final java.lang.Process q) { io.execute(new Runnable() { public void run() { try { InputStream in = q.getInputStream(); FileOutputStream o = new FileOutputStream(log()); byte[] b = new byte[4096]; int n, t = 0; try { while ((n = in.read(b)) > 0) if (t < 200000) { o.write(b, 0, n); t += n; } } finally { o.close(); } } catch (IOException e) { /* tiến trình đã tắt */ } } }); }
+  File log() { return new File(getFilesDir(), "server.log"); }
+  /** Android có thể tắt tiến trình con khi app chạy nền, nên mỗi lần hỏi đều kiểm tra và bật lại nếu cần. */
+  void ensure() throws Exception { synchronized (lock) {
+    if (proc != null && alive() && healthy()) return; if (proc != null) { proc.destroy(); proc.waitFor(); }
+    String lib = getApplicationInfo().nativeLibraryDir; int cores = Runtime.getRuntime().availableProcessors();
+    ProcessBuilder p = new ProcessBuilder(lib + "/libslmserver.so", "-m", model.getPath(), "-c", "4096", "-np", "1", "-t", String.valueOf(Math.max(2, Math.min(4, cores / 2))), "--host", "127.0.0.1", "--port", "" + PORT, "--cache-ram", "0", "--ctx-checkpoints", "4", "--no-webui");
+    p.environment().put("LD_LIBRARY_PATH", lib); p.environment().put("HOME", getFilesDir().getPath()); p.environment().put("TMPDIR", getCacheDir().getPath());
+    p.directory(new File(lib)); p.redirectErrorStream(true); proc = p.start(); pump(proc);
+    for (int i = 0; i < 360; i++) { if (!alive()) throw new IOException("Model không khởi động được (mã " + proc.exitValue() + ").\n" + tail()); if (healthy()) return; Thread.sleep(500); }
+    throw new IOException("Nạp model quá lâu, máy có thể thiếu RAM.\n" + tail()); } }
+  String tail() { try { String s = read(new FileInputStream(log())); return s.substring(Math.max(0, s.length() - 700)); } catch (IOException e) { return ""; } }
+
+  class Api {
+    @JavascriptInterface public boolean hasModel() { return model.exists() && model.length() == SIZE; }
+    @JavascriptInterface public String ram() { ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo(); ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m); return String.format(Locale.US, "%.1f", m.totalMem / 1e9); }
+    @JavascriptInterface public void getModel() { job(new Callable<Void>() { public Void call() throws Exception { download(); return null; } }); }
+    @JavascriptInterface public void pick() { runOnUiThread(new Runnable() { public void run() { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 7); } }); }
+    @JavascriptInterface public void llm(final int id, final String body) { io.execute(new Runnable() { public void run() {
+      try { ensure(); HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + PORT + "/v1/chat/completions").openConnection(Proxy.NO_PROXY); c.setRequestMethod("POST"); c.setDoOutput(true); c.setReadTimeout(600000); c.setRequestProperty("Content-Type", "application/json");
+        c.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8)); boolean ok = c.getResponseCode() == 200; js("onLlm", id, ok, read(ok ? c.getInputStream() : c.getErrorStream()));
+      } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
+    @JavascriptInterface public String load() { try { return read(new FileInputStream(new File(getFilesDir(), "notes.json"))); } catch (IOException e) { return "[]"; } }
+    @JavascriptInterface public boolean save(String s) { try { File t = new File(getFilesDir(), "notes.tmp"); FileOutputStream o = new FileOutputStream(t); o.write(s.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); o.close(); return t.renameTo(new File(getFilesDir(), "notes.json")); } catch (IOException e) { return false; } }
+    @JavascriptInterface public boolean calendar(String title, double ms, boolean allDay) { try { startActivity(new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI).putExtra("title", title).putExtra("beginTime", (long) ms).putExtra("endTime", (long) ms + 3600000L).putExtra("allDay", allDay)); return true; } catch (Exception e) { return false; } }
+  }
+}
