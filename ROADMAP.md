@@ -1,6 +1,6 @@
 # SLM – Lộ trình tổng thể & tracking
 
-Cập nhật: 2026-11-14 19:40
+Cập nhật: 2026-12-25
 Ký hiệu: ✅ xong · ▶️ ĐANG CHẠY · ⬜ chưa làm · ⏸ hoãn
 
 ## Mục tiêu
@@ -19,7 +19,7 @@ SLM tiếng Việt chạy offline trên thiết bị local: Qwen3.5-2B Q4_K_M + 
 - ⬜ (tồn) Đo RAM đỉnh của Qwen: `bash 03_ram.sh`
 - ⬜ (tồn) Test trên máy Android thật
 
-## Chặng 2 – Dữ liệu + LoRA chung v1 ✅ (xong, đạt ngưỡng)
+## Chặng 2 – LoRA chung v1 ❌ (đã bỏ: "đạt ngưỡng" là do eval yếu)
 - ✅ 2.1 make_data.py → programmatic.jsonl
 - ✅ 2.2 Teacher Qwen3.5-9B (llama-server :8081)
 - ✅ 2.3 gen_teacher.py: 1457 câu chat
@@ -32,12 +32,20 @@ SLM tiếng Việt chạy offline trên thiết bị local: Qwen3.5-2B Q4_K_M + 
 
 Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn chọn checkpoint theo eval, không mặc định lấy bản cuối.
 
-▶️ **BƯỚC TIẾP THEO: Chặng 3 – LoRA theo nghề** (và xử lý tồn chặng 1: đo RAM, test Android)
+**Đính chính 2026-12-25:** eval cũ chỉ có 8 câu expert và 10 câu chat khác nhau. Trên 80 câu tự nhiên mới, v1 chỉ đạt 48% và làm hỏng tiếng Việt của model gốc.
 
-## Chặng 3 – LoRA theo nghề ▶️ (sắp bắt đầu)
-- ⬜ Chốt 2–3 nghề pilot
-- ⬜ Dữ liệu + train LoRA từng nghề, eval riêng
-- ⬜ Cơ chế load/swap adapter trong app
+## Chặng 3 – SLM bản dùng được ✅ (stage3/)
+- ✅ Eval mới: 144 câu để chỉnh + 80 câu chấm cuối, không câu nào trùng nhau
+- ✅ slm_core: Qwen3.5-2B gốc + prompt hội thoại + quy tắc + bộ đọc giờ/ngày → **95% (76/80)**, v1 48%
+- ✅ RAM đỉnh khi chạy bằng CPU: ~1,5 GB (tắt cache prompt; để mặc định lên tới ~3,9 GB)
+- ✅ App chat + ghi chú chạy offline (chay_slm.command)
+- ▶️ **Dùng thật 1 tuần, gom câu sai**
+- ⬜ Kiểm tra nhánh chuyên gia 9B trong app
+- ⬜ Độ đúng kiến thức: thêm kho tra cứu offline (RAG) hoặc đẩy câu hỏi kiến thức sang model lớn
+
+## Chặng 3b – LoRA theo nghề ⬜ (chỉ làm khi prompt + quy tắc không đủ)
+- ⬜ Chốt 2–3 nghề pilot; thử prompt + kho tài liệu nghề trước, LoRA sau
+- ⬜ Nếu train: LR ≤ 2e-5, chấm bằng eval_final, phải thắng bản gốc mới dùng
 
 ## Chặng 4 – App & thiết bị ⬜
 - ⬜ Chốt RAM tối thiểu, tier thiết bị
@@ -57,3 +65,4 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 ## Nhật ký
 - 2026-11-10: Teacher 9B chạy ổn (~10 t/s), gen_teacher đang chạy 1457 prompt.
 - 2026-11-14: Train v1 xong; bản 6000 iter hỏng, chọn checkpoint 2000 đạt cả 3 ngưỡng eval.
+- 2026-12-25: Đo lại v1 bằng eval thật (48%), bỏ v1. Bản slm_core đạt 95%, có app chạy offline.

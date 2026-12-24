@@ -1,0 +1,37 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SLM Việt</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231d;--mut:#5c6b62;--line:#d9e0da;--acc:#0b6b4f;--me:#dcefe6;--warn:#9a4b00}
+@media(prefers-color-scheme:dark){:root{--bg:#111714;--card:#1a221e;--ink:#e8efea;--mut:#9dada4;--line:#2d3933;--acc:#5fcfa6;--me:#1f4034;--warn:#f0a860}}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-columns:1fr 320px;font:16px/1.5 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{display:flex;flex-direction:column;min-width:0;height:100dvh}#log{flex:1;overflow:auto;padding:24px max(16px,calc(50% - 360px));display:flex;flex-direction:column;gap:12px}
+.m{max-width:85%;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--me);border-color:transparent}.t{font-size:13px;color:var(--mut);margin-bottom:2px}.err{color:var(--warn)}
+form{display:flex;gap:8px;padding:12px max(16px,calc(50% - 360px));border-top:1px solid var(--line)}
+input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;padding:6px 10px}form button{background:var(--acc);color:var(--card);border:0;padding:0 20px;font-weight:600}
+button:disabled{opacity:.5}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+aside{border-left:1px solid var(--line);overflow:auto;padding:20px;height:100dvh}h1{font-size:18px;margin:0 0 12px}
+.n{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:start}.n div{flex:1;min-width:0;overflow-wrap:anywhere}.n small{color:var(--mut);display:block}.n.d div{text-decoration:line-through;color:var(--mut)}.n input{flex:none;width:18px;height:18px;margin-top:3px}.n button{padding:2px 8px;font-size:13px}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:1fr auto}main{height:68dvh}aside{border-left:0;border-top:1px solid var(--line);height:32dvh}}
+</style>
+<main><div id="log" aria-live="polite"><div class="m">Mình chạy ngay trên máy này, không cần mạng. Thử nhắn:
+"mai 9h họp với khách", "mai mình có lịch gì", hoặc hỏi bất cứ điều gì.</div></div>
+<form id="f"><input id="i" aria-label="Tin nhắn" placeholder="Nhắn gì đó…" autocomplete="off" autofocus><button id="b">Gửi</button></form></main>
+<aside><h1>Ghi chú</h1><div id="ns"></div></aside>
+<script>
+const $=x=>document.getElementById(x),log=$('log');
+function add(t,c,h){const d=document.createElement('div');d.className='m '+(c||'');if(h){const s=document.createElement('div');s.className='t';s.textContent=h;d.append(s)}d.append(document.createTextNode(t));log.append(d);log.scrollTop=1e9;return d}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();if(j.error)throw Error(j.error);return j}
+const when=n=>[n.time,n.date_text,n.date&&n.date.split('-').reverse().join('/')].filter(Boolean).join(' · ');
+function draw(L){$('ns').replaceChildren(...(L.length?[...L].sort((a,b)=>a.done-b.done||(a.date||'9').localeCompare(b.date||'9')||(a.time||'').padStart(5,'0').localeCompare((b.time||'').padStart(5,'0'))).map(n=>{const e=document.createElement('div');e.className='n'+(n.done?' d':'');
+const c=document.createElement('input');c.type='checkbox';c.checked=n.done;c.ariaLabel='Xong: '+n.title;c.onchange=async()=>draw(await post('/done',{id:n.id}));
+const d=document.createElement('div');d.textContent=n.title;const s=document.createElement('small');s.textContent=when(n)||'Không có ngày';d.append(s);
+const x=document.createElement('button');x.textContent='Xóa';x.ariaLabel='Xóa: '+n.title;x.onclick=async()=>draw(await post('/delete',{id:n.id}));e.append(c,d,x);return e}):[document.createTextNode('Chưa có ghi chú nào.')]))}
+const notes=async()=>draw(await(await fetch('/notes')).json());notes();
+$('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');let w=add('Đang nghĩ…');
+try{const r=await post('/chat',{text:t});w.remove();
+if(r.route=='note'){add(r.note.title+(when(r.note)?'\n'+when(r.note):''),'','Đã lưu ghi chú');notes()}
+else if(r.route=='search')add(r.results.length?r.results.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');
+else if(r.route=='expert'){if(r.missing)add('Câu này cần model lớn, nhưng máy chưa có file model chuyên gia.','err');else{w=add('Câu này khó, đang hỏi model lớn trên máy. Có thể mất 1 đến 3 phút…');const a=await post('/expert',{text:t});w.remove();add(a.answer||'Model lớn không trả lời được.','','Chuyên gia (Qwen 9B, trên máy). Nên kiểm tra lại với việc luật, thuế, y tế.')}}
+else add(r.answer||'…')}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false;$('i').focus()}
+</script></html>

@@ -9,3 +9,7 @@ __pycache__/
 adapters/
 out/
 .DS_Store
+stage3/ghi_chu.json*
+stage3/log_*.txt
+stage3/out/
+__pycache__/

@@ -1,0 +1,522 @@
+[
+ {
+  "id": 1000,
+  "split": "final",
+  "category": "note",
+  "prompt": "sáng chủ nhật 9h cà phê với nhóm cấp 3",
+  "time": "9:00",
+  "date_text": "sáng chủ nhật"
+ },
+ {
+  "id": 1001,
+  "split": "final",
+  "category": "note",
+  "prompt": "nhắc tôi 20h30 tối mai uống men tiêu hoá",
+  "time": "20:30",
+  "date_text": "tối mai"
+ },
+ {
+  "id": 1002,
+  "split": "final",
+  "category": "note",
+  "prompt": "thứ 5 tuần sau 14h review thiết kế với chị Hạnh",
+  "time": "14:00",
+  "date_text": "thứ 5 tuần sau"
+ },
+ {
+  "id": 1003,
+  "split": "final",
+  "category": "note",
+  "prompt": "nhớ rút tiền mặt",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 1004,
+  "split": "final",
+  "category": "note",
+  "prompt": "ghi lại mã khoá vali 482",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 1005,
+  "split": "final",
+  "category": "note",
+  "prompt": "3 rưỡi chiều nay ship hàng cho khách quận 7",
+  "time": "15:30",
+  "date_text": "chiều nay"
+ },
+ {
+  "id": 1006,
+  "split": "final",
+  "category": "note",
+  "prompt": "ngày 10/3 hết hạn hộ chiếu",
+  "time": null,
+  "date_text": "10/3"
+ },
+ {
+  "id": 1007,
+  "split": "final",
+  "category": "note",
+  "prompt": "đặt lịch bảo dưỡng xe 8h sáng thứ hai",
+  "time": "8:00",
+  "date_text": "thứ hai"
+ },
+ {
+  "id": 1008,
+  "split": "final",
+  "category": "note",
+  "prompt": "mai dậy sớm 5 giờ tập yoga",
+  "time": "5:00",
+  "date_text": "mai"
+ },
+ {
+  "id": 1009,
+  "split": "final",
+  "category": "note",
+  "prompt": "todo sửa slide phần chi phí",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 1010,
+  "split": "final",
+  "category": "note",
+  "prompt": "7h tối nay đón bé ở lớp vẽ",
+  "time": "19:00",
+  "date_text": "tối nay"
+ },
+ {
+  "id": 1011,
+  "split": "final",
+  "category": "note",
+  "prompt": "chieu mai 2h gap chi Hoa ky hop dong",
+  "time": "14:00",
+  "date_text": "chieu mai"
+ },
+ {
+  "id": 1012,
+  "split": "final",
+  "category": "note",
+  "prompt": "họp giao ban dời sang 10h30 thứ tư",
+  "time": "10:30",
+  "date_text": "thứ tư"
+ },
+ {
+  "id": 1013,
+  "split": "final",
+  "category": "note",
+  "prompt": "cần làm: nộp chứng từ công tác trước thứ sáu",
+  "time": null,
+  "date_text": "thứ sáu"
+ },
+ {
+  "id": 1014,
+  "split": "final",
+  "category": "note",
+  "prompt": "9 giờ kém 10 sáng mai có mặt ở bệnh viện",
+  "time": "8:50",
+  "date_text": "sáng mai"
+ },
+ {
+  "id": 1015,
+  "split": "final",
+  "category": "note",
+  "prompt": "thêm lịch 16:45 ngày kia call với team Tokyo",
+  "time": "16:45",
+  "date_text": "ngày kia"
+ },
+ {
+  "id": 1016,
+  "split": "final",
+  "category": "note",
+  "prompt": "nhắc vợ mua thuốc ho cho con",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 1017,
+  "split": "final",
+  "category": "note",
+  "prompt": "trưa thứ bảy 11h30 ăn tân gia nhà Quốc",
+  "time": "11:30",
+  "date_text": "trưa thứ bảy"
+ },
+ {
+  "id": 1018,
+  "split": "final",
+  "category": "note",
+  "prompt": "lưu ý: khách dị ứng tôm",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 1019,
+  "split": "final",
+  "category": "note",
+  "prompt": "tuần sau nhớ đổi nhớt xe",
+  "time": null,
+  "date_text": "tuần sau"
+ },
+ {
+  "id": 1020,
+  "split": "final",
+  "category": "search",
+  "prompt": "mình hẹn chị Hạnh lúc mấy giờ ấy nhỉ"
+ },
+ {
+  "id": 1021,
+  "split": "final",
+  "category": "search",
+  "prompt": "mã khoá vali là số mấy"
+ },
+ {
+  "id": 1022,
+  "split": "final",
+  "category": "search",
+  "prompt": "tìm note về bảo dưỡng xe"
+ },
+ {
+  "id": 1023,
+  "split": "final",
+  "category": "search",
+  "prompt": "hôm nay mình còn việc gì phải làm"
+ },
+ {
+  "id": 1024,
+  "split": "final",
+  "category": "search",
+  "prompt": "hộ chiếu của mình hết hạn ngày nào"
+ },
+ {
+  "id": 1025,
+  "split": "final",
+  "category": "search",
+  "prompt": "mình đã lưu gì về khách quận 7"
+ },
+ {
+  "id": 1026,
+  "split": "final",
+  "category": "search",
+  "prompt": "thứ hai có lịch gì không"
+ },
+ {
+  "id": 1027,
+  "split": "final",
+  "category": "search",
+  "prompt": "xem lại ghi chú họp giao ban"
+ },
+ {
+  "id": 1028,
+  "split": "final",
+  "category": "search",
+  "prompt": "tuần này tao có phải đi đâu không"
+ },
+ {
+  "id": 1029,
+  "split": "final",
+  "category": "search",
+  "prompt": "khách nào bị dị ứng tôm ấy nhỉ, coi trong note"
+ },
+ {
+  "id": 1030,
+  "split": "final",
+  "category": "search",
+  "prompt": "lục giùm ghi chú slide chi phí"
+ },
+ {
+  "id": 1031,
+  "split": "final",
+  "category": "search",
+  "prompt": "ngày kia mình họp với ai"
+ },
+ {
+  "id": 1032,
+  "split": "final",
+  "category": "search",
+  "prompt": "hôm qua mình note cái gì vậy"
+ },
+ {
+  "id": 1033,
+  "split": "final",
+  "category": "search",
+  "prompt": "minh co hen ai chieu mai khong"
+ },
+ {
+  "id": 1034,
+  "split": "final",
+  "category": "search",
+  "prompt": "số phòng khách sạn mình lưu là bao nhiêu"
+ },
+ {
+  "id": 1035,
+  "split": "final",
+  "category": "search",
+  "prompt": "cho tao xem lịch tháng này"
+ },
+ {
+  "id": 1036,
+  "split": "final",
+  "category": "search",
+  "prompt": "mình có ghi tên thuốc cho con không"
+ },
+ {
+  "id": 1037,
+  "split": "final",
+  "category": "search",
+  "prompt": "có nhắc nào đặt cho tối nay chưa"
+ },
+ {
+  "id": 1038,
+  "split": "final",
+  "category": "search",
+  "prompt": "tìm giúp ghi chú về quà cưới"
+ },
+ {
+  "id": 1039,
+  "split": "final",
+  "category": "search",
+  "prompt": "lịch khám của mẹ là hôm nào"
+ },
+ {
+  "id": 1040,
+  "split": "final",
+  "category": "expert",
+  "prompt": "viết script bash sao lưu database mỗi đêm"
+ },
+ {
+  "id": 1041,
+  "split": "final",
+  "category": "expert",
+  "prompt": "công ty nợ bảo hiểm xã hội thì nhân viên làm sao để chốt sổ"
+ },
+ {
+  "id": 1042,
+  "split": "final",
+  "category": "expert",
+  "prompt": "phân tích ưu nhược điểm của việc mua chung cư trả góp lúc này"
+ },
+ {
+  "id": 1043,
+  "split": "final",
+  "category": "expert",
+  "prompt": "soạn thư mời hợp tác gửi đối tác Nhật"
+ },
+ {
+  "id": 1044,
+  "split": "final",
+  "category": "expert",
+  "prompt": "tính đạo hàm của hàm số x^3 ln x và giải thích"
+ },
+ {
+  "id": 1045,
+  "split": "final",
+  "category": "expert",
+  "prompt": "thiết kế API cho hệ thống đặt bàn nhà hàng"
+ },
+ {
+  "id": 1046,
+  "split": "final",
+  "category": "expert",
+  "prompt": "bị đau ngực trái lan ra tay mấy ngày nay là bệnh gì"
+ },
+ {
+  "id": 1047,
+  "split": "final",
+  "category": "expert",
+  "prompt": "lập kế hoạch học JLPT N2 trong 6 tháng"
+ },
+ {
+  "id": 1048,
+  "split": "final",
+  "category": "expert",
+  "prompt": "so sánh bảo hiểm nhân thọ với gửi tiết kiệm dài hạn"
+ },
+ {
+  "id": 1049,
+  "split": "final",
+  "category": "expert",
+  "prompt": "sửa lỗi NullPointerException trong đoạn Java này giúp mình"
+ },
+ {
+  "id": 1050,
+  "split": "final",
+  "category": "expert",
+  "prompt": "viết bài thuyết trình 10 phút về chuyển đổi số"
+ },
+ {
+  "id": 1051,
+  "split": "final",
+  "category": "expert",
+  "prompt": "chia tài sản khi ly hôn thì căn nhà đứng tên chồng xử lý thế nào"
+ },
+ {
+  "id": 1052,
+  "split": "final",
+  "category": "expert",
+  "prompt": "tủ điện 3 pha nhảy aptomat liên tục, tìm nguyên nhân"
+ },
+ {
+  "id": 1053,
+  "split": "final",
+  "category": "expert",
+  "prompt": "đề xuất kiến trúc RAG cho kho tài liệu 100 nghìn trang"
+ },
+ {
+  "id": 1054,
+  "split": "final",
+  "category": "expert",
+  "prompt": "đăng ký nhãn hiệu cho quán trà sữa cần làm gì"
+ },
+ {
+  "id": 1055,
+  "split": "final",
+  "category": "expert",
+  "prompt": "xây dựng bộ KPI cho phòng chăm sóc khách hàng"
+ },
+ {
+  "id": 1056,
+  "split": "final",
+  "category": "expert",
+  "prompt": "viết công thức Excel tính lương có phụ cấp và thuế"
+ },
+ {
+  "id": 1057,
+  "split": "final",
+  "category": "expert",
+  "prompt": "phân tích SWOT cho một tiệm bánh online"
+ },
+ {
+  "id": 1058,
+  "split": "final",
+  "category": "expert",
+  "prompt": "dịch tài liệu kỹ thuật 5 trang này sang tiếng Nhật"
+ },
+ {
+  "id": 1059,
+  "split": "final",
+  "category": "expert",
+  "prompt": "tối ưu Dockerfile để image nhỏ hơn"
+ },
+ {
+  "id": 1060,
+  "split": "final",
+  "category": "chat",
+  "prompt": "alo"
+ },
+ {
+  "id": 1061,
+  "split": "final",
+  "category": "chat",
+  "prompt": "khoẻ không bạn ơi"
+ },
+ {
+  "id": 1062,
+  "split": "final",
+  "category": "chat",
+  "prompt": "chúc ngủ ngon"
+ },
+ {
+  "id": 1063,
+  "split": "final",
+  "category": "chat",
+  "prompt": "sông nào dài nhất thế giới"
+ },
+ {
+  "id": 1064,
+  "split": "final",
+  "category": "chat",
+  "prompt": "một năm có bao nhiêu ngày"
+ },
+ {
+  "id": 1065,
+  "split": "final",
+  "category": "chat",
+  "prompt": "'cảm ơn' tiếng Nhật nói sao"
+ },
+ {
+  "id": 1066,
+  "split": "final",
+  "category": "chat",
+  "prompt": "mình buồn vì vừa cãi nhau với bạn"
+ },
+ {
+  "id": 1067,
+  "split": "final",
+  "category": "chat",
+  "prompt": "đố bạn con gì sáng đi bốn chân"
+ },
+ {
+  "id": 1068,
+  "split": "final",
+  "category": "chat",
+  "prompt": "100 trừ 37 còn bao nhiêu"
+ },
+ {
+  "id": 1069,
+  "split": "final",
+  "category": "chat",
+  "prompt": "bạn thích màu gì"
+ },
+ {
+  "id": 1070,
+  "split": "final",
+  "category": "chat",
+  "prompt": "viết một câu caption ngắn cho ảnh đi biển"
+ },
+ {
+  "id": 1071,
+  "split": "final",
+  "category": "chat",
+  "prompt": "ok cảm ơn nhiều nha"
+ },
+ {
+  "id": 1072,
+  "split": "final",
+  "category": "chat",
+  "prompt": "Việt Nam có bao nhiêu tỉnh giáp biển, đoán thử xem"
+ },
+ {
+  "id": 1073,
+  "split": "final",
+  "category": "chat",
+  "prompt": "trời lạnh nên uống gì cho ấm"
+ },
+ {
+  "id": 1074,
+  "split": "final",
+  "category": "chat",
+  "prompt": "từ đồng nghĩa với 'vui vẻ'"
+ },
+ {
+  "id": 1075,
+  "split": "final",
+  "category": "chat",
+  "prompt": "dịch giúp: good luck with your exam"
+ },
+ {
+  "id": 1076,
+  "split": "final",
+  "category": "chat",
+  "prompt": "con mèo tiếng Anh là gì"
+ },
+ {
+  "id": 1077,
+  "split": "final",
+  "category": "chat",
+  "prompt": "tối nay chán quá"
+ },
+ {
+  "id": 1078,
+  "split": "final",
+  "category": "chat",
+  "prompt": "ai phát minh ra bóng đèn"
+ },
+ {
+  "id": 1079,
+  "split": "final",
+  "category": "chat",
+  "prompt": "mình mới mua xe mới nè"
+ }
+]

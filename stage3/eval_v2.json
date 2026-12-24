@@ -1,0 +1,940 @@
+[
+ {
+  "id": 1,
+  "split": "dev",
+  "category": "note",
+  "prompt": "mai 9h nhớ gọi cho mẹ nha",
+  "time": "9:00",
+  "date_text": "mai"
+ },
+ {
+  "id": 2,
+  "split": "dev",
+  "category": "note",
+  "prompt": "thứ sáu này 14:30 họp với bên Nhật về spec",
+  "time": "14:30",
+  "date_text": "thứ sáu này"
+ },
+ {
+  "id": 3,
+  "split": "dev",
+  "category": "note",
+  "prompt": "nhắc tao 5h chiều nay đi đón con",
+  "time": "17:00",
+  "date_text": "chiều nay"
+ },
+ {
+  "id": 4,
+  "split": "dev",
+  "category": "note",
+  "prompt": "lưu lại: cuối tuần đi khám răng lúc 8h sáng",
+  "time": "8:00",
+  "date_text": "cuối tuần"
+ },
+ {
+  "id": 5,
+  "split": "dev",
+  "category": "note",
+  "prompt": "tối nay 7h30 ăn tối với anh Hùng ở quán cũ",
+  "time": "19:30",
+  "date_text": "tối nay"
+ },
+ {
+  "id": 6,
+  "split": "dev",
+  "category": "note",
+  "prompt": "việc cần làm: gửi báo cáo tuần cho sếp trước thứ hai",
+  "time": null,
+  "date_text": "thứ hai"
+ },
+ {
+  "id": 7,
+  "split": "dev",
+  "category": "note",
+  "prompt": "ngày mốt 10h phỏng vấn ứng viên backend",
+  "time": "10:00",
+  "date_text": "ngày mốt"
+ },
+ {
+  "id": 8,
+  "split": "dev",
+  "category": "note",
+  "prompt": "tạo lịch demo cho khách hàng 3h chiều thứ tư",
+  "time": "15:00",
+  "date_text": "thứ tư"
+ },
+ {
+  "id": 9,
+  "split": "dev",
+  "category": "note",
+  "prompt": "ghi nhớ giúp mình: sinh nhật Lan 20/12",
+  "time": null,
+  "date_text": "20/12"
+ },
+ {
+  "id": 10,
+  "split": "dev",
+  "category": "note",
+  "prompt": "sáng mai 6h30 chạy bộ",
+  "time": "6:30",
+  "date_text": "sáng mai"
+ },
+ {
+  "id": 11,
+  "split": "dev",
+  "category": "note",
+  "prompt": "todo: đặt vé máy bay đi Đà Nẵng",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 12,
+  "split": "dev",
+  "category": "note",
+  "prompt": "nhớ mua sữa với trứng trên đường về",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 13,
+  "split": "dev",
+  "category": "search",
+  "prompt": "hôm qua tao ghi gì về cuộc họp với bên Nhật?"
+ },
+ {
+  "id": 14,
+  "split": "dev",
+  "category": "search",
+  "prompt": "tìm lại ghi chú về lịch khám răng"
+ },
+ {
+  "id": 15,
+  "split": "dev",
+  "category": "search",
+  "prompt": "có cái note nào nói về sinh nhật Lan không"
+ },
+ {
+  "id": 16,
+  "split": "dev",
+  "category": "search",
+  "prompt": "tuần trước mình có hẹn ai vào thứ ba không"
+ },
+ {
+  "id": 17,
+  "split": "dev",
+  "category": "search",
+  "prompt": "lục lại mấy việc cần làm liên quan tới báo cáo tuần"
+ },
+ {
+  "id": 18,
+  "split": "dev",
+  "category": "search",
+  "prompt": "cái địa chỉ quán ăn hôm trước mình lưu đâu rồi"
+ },
+ {
+  "id": 19,
+  "split": "dev",
+  "category": "search",
+  "prompt": "mình đã ghi chú gì về vụ phỏng vấn backend"
+ },
+ {
+  "id": 20,
+  "split": "dev",
+  "category": "search",
+  "prompt": "liệt kê các lịch hẹn trong tuần này của mình"
+ },
+ {
+  "id": 21,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "viết hàm Python đọc file CSV 5GB và tính trung bình theo nhóm mà không tràn RAM"
+ },
+ {
+  "id": 22,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "so sánh ưu nhược điểm của PostgreSQL và MongoDB cho hệ thống đặt hàng"
+ },
+ {
+  "id": 23,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "soạn giúp mình hợp đồng thuê nhà 12 tháng đầy đủ các điều khoản"
+ },
+ {
+  "id": 24,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "phân tích báo cáo tài chính này và cho biết công ty có rủi ro thanh khoản không"
+ },
+ {
+  "id": 25,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "giải thích chi tiết cách hoạt động của thuật toán Raft và viết pseudo-code"
+ },
+ {
+  "id": 26,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "lập kế hoạch marketing 3 tháng cho quán cà phê mới mở, ngân sách 50 triệu"
+ },
+ {
+  "id": 27,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "dịch và biên tập lại đoạn email tiếng Nhật này cho lịch sự hơn"
+ },
+ {
+  "id": 28,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "tối ưu câu SQL join 4 bảng đang chạy 30 giây"
+ },
+ {
+  "id": 29,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "thuế thu nhập cá nhân của freelancer thu nhập 40 triệu một tháng tính thế nào"
+ },
+ {
+  "id": 30,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "thiết kế database cho ứng dụng quản lý phòng khám nhiều chi nhánh"
+ },
+ {
+  "id": 31,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "đánh giá điểm mạnh yếu trong bản kế hoạch kinh doanh của mình rồi đề xuất cải thiện"
+ },
+ {
+  "id": 32,
+  "split": "dev",
+  "category": "expert",
+  "prompt": "viết bài blog 800 chữ về lợi ích của làm việc từ xa"
+ },
+ {
+  "id": 33,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "chào buổi sáng"
+ },
+ {
+  "id": 34,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "bạn khoẻ không"
+ },
+ {
+  "id": 35,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "cảm ơn nha"
+ },
+ {
+  "id": 36,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "thủ đô của Nhật Bản là gì"
+ },
+ {
+  "id": 37,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "kể mình nghe một câu đùa ngắn"
+ },
+ {
+  "id": 38,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "1 tuần có mấy ngày"
+ },
+ {
+  "id": 39,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "mình đang hơi mệt, có gì giúp tinh thần khá hơn không"
+ },
+ {
+  "id": 40,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "bạn là ai vậy"
+ },
+ {
+  "id": 41,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "ok vậy thôi nhé"
+ },
+ {
+  "id": 42,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "nước sôi ở bao nhiêu độ"
+ },
+ {
+  "id": 43,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "gợi ý giúp mình tên cho con mèo màu xám"
+ },
+ {
+  "id": 44,
+  "split": "dev",
+  "category": "chat",
+  "prompt": "ăn gì trưa nay nhỉ"
+ },
+ {
+  "id": 45,
+  "split": "test",
+  "category": "note",
+  "prompt": "8h tối thứ bảy đi đám cưới con chú Bảy",
+  "time": "20:00",
+  "date_text": "thứ bảy"
+ },
+ {
+  "id": 46,
+  "split": "test",
+  "category": "note",
+  "prompt": "chiều mai 4h đưa xe đi rửa",
+  "time": "16:00",
+  "date_text": "chiều mai"
+ },
+ {
+  "id": 47,
+  "split": "test",
+  "category": "note",
+  "prompt": "nhắc em uống thuốc lúc 9 giờ tối nay",
+  "time": "21:00",
+  "date_text": "tối nay"
+ },
+ {
+  "id": 48,
+  "split": "test",
+  "category": "note",
+  "prompt": "15/1 đóng tiền học cho bé Bông",
+  "time": null,
+  "date_text": "15/1"
+ },
+ {
+  "id": 49,
+  "split": "test",
+  "category": "note",
+  "prompt": "note lại dùm: 10h15 sáng thứ ba gặp luật sư",
+  "time": "10:15",
+  "date_text": "thứ ba"
+ },
+ {
+  "id": 50,
+  "split": "test",
+  "category": "note",
+  "prompt": "mai mốt nhớ trả sách cho thư viện",
+  "time": null,
+  "date_text": "*"
+ },
+ {
+  "id": 51,
+  "split": "test",
+  "category": "note",
+  "prompt": "họp team lúc 2 rưỡi chiều mai ở phòng họp nhỏ",
+  "time": "14:30",
+  "date_text": "chiều mai"
+ },
+ {
+  "id": 52,
+  "split": "test",
+  "category": "note",
+  "prompt": "đặt báo thức 5h45 sáng mai",
+  "time": "5:45",
+  "date_text": "sáng mai"
+ },
+ {
+  "id": 53,
+  "split": "test",
+  "category": "note",
+  "prompt": "chủ nhật tuần này về quê ăn giỗ",
+  "time": null,
+  "date_text": "chủ nhật tuần này"
+ },
+ {
+  "id": 54,
+  "split": "test",
+  "category": "note",
+  "prompt": "nhớ gửi hoá đơn cho chị kế toán",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 55,
+  "split": "test",
+  "category": "note",
+  "prompt": "tối thứ năm 8h đá banh với tụi thằng Tí",
+  "time": "20:00",
+  "date_text": "tối thứ năm"
+ },
+ {
+  "id": 56,
+  "split": "test",
+  "category": "note",
+  "prompt": "ngày kia lúc 11 giờ trưa ăn với khách bên Osaka",
+  "time": "11:00",
+  "date_text": "ngày kia"
+ },
+ {
+  "id": 57,
+  "split": "test",
+  "category": "note",
+  "prompt": "thêm việc: thay bóng đèn nhà tắm",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 58,
+  "split": "test",
+  "category": "note",
+  "prompt": "hẹn bác sĩ mắt 13h45 ngày 22/2",
+  "time": "13:45",
+  "date_text": "22/2"
+ },
+ {
+  "id": 59,
+  "split": "test",
+  "category": "note",
+  "prompt": "7 giờ sáng thứ hai tuần sau bay ra Hà Nội",
+  "time": "7:00",
+  "date_text": "thứ hai tuần sau"
+ },
+ {
+  "id": 60,
+  "split": "test",
+  "category": "note",
+  "prompt": "nhac minh 3h chieu nay goi cho ngan hang",
+  "time": "15:00",
+  "date_text": "chieu nay"
+ },
+ {
+  "id": 61,
+  "split": "test",
+  "category": "note",
+  "prompt": "mai 8h30 hop voi khach nhat",
+  "time": "8:30",
+  "date_text": "mai"
+ },
+ {
+  "id": 62,
+  "split": "test",
+  "category": "note",
+  "prompt": "lên lịch cắt tóc 6h chiều thứ sáu",
+  "time": "18:00",
+  "date_text": "thứ sáu"
+ },
+ {
+  "id": 63,
+  "split": "test",
+  "category": "note",
+  "prompt": "cuối tháng nhớ gia hạn hợp đồng internet",
+  "time": null,
+  "date_text": "cuối tháng"
+ },
+ {
+  "id": 64,
+  "split": "test",
+  "category": "note",
+  "prompt": "trưa nay 12h giao cơm cho cô Tư",
+  "time": "12:00",
+  "date_text": "trưa nay"
+ },
+ {
+  "id": 65,
+  "split": "test",
+  "category": "note",
+  "prompt": "ghi lại giúp: mật khẩu wifi quán là cafe1234",
+  "time": null,
+  "date_text": null
+ },
+ {
+  "id": 66,
+  "split": "test",
+  "category": "note",
+  "prompt": "tối mai 7 giờ kém 15 đón vợ ở sân bay",
+  "time": "18:45",
+  "date_text": "tối mai"
+ },
+ {
+  "id": 67,
+  "split": "test",
+  "category": "note",
+  "prompt": "9h30 mai phỏng vấn bạn tester mới",
+  "time": "9:30",
+  "date_text": "mai"
+ },
+ {
+  "id": 68,
+  "split": "test",
+  "category": "note",
+  "prompt": "đến hạn nộp thuế môn bài 30/1, nhớ làm trước",
+  "time": null,
+  "date_text": "30/1"
+ },
+ {
+  "id": 69,
+  "split": "test",
+  "category": "note",
+  "prompt": "mua quà cho mẹ trước thứ bảy",
+  "time": null,
+  "date_text": "thứ bảy"
+ },
+ {
+  "id": 70,
+  "split": "test",
+  "category": "search",
+  "prompt": "xem lại coi mình hẹn nha sĩ hôm nào"
+ },
+ {
+  "id": 71,
+  "split": "test",
+  "category": "search",
+  "prompt": "mật khẩu wifi quán mình note ở đâu ta"
+ },
+ {
+  "id": 72,
+  "split": "test",
+  "category": "search",
+  "prompt": "tháng này tao có lịch gì với khách Nhật không"
+ },
+ {
+  "id": 73,
+  "split": "test",
+  "category": "search",
+  "prompt": "hồi trước mình có ghi số điện thoại chị giúp việc mà"
+ },
+ {
+  "id": 74,
+  "split": "test",
+  "category": "search",
+  "prompt": "kiếm giùm cái note về đám cưới"
+ },
+ {
+  "id": 75,
+  "split": "test",
+  "category": "search",
+  "prompt": "ngày mai mình có lịch gì"
+ },
+ {
+  "id": 76,
+  "split": "test",
+  "category": "search",
+  "prompt": "còn việc gì chưa làm không"
+ },
+ {
+  "id": 77,
+  "split": "test",
+  "category": "search",
+  "prompt": "mình lưu công thức nấu bún bò chưa nhỉ"
+ },
+ {
+  "id": 78,
+  "split": "test",
+  "category": "search",
+  "prompt": "tìm ghi chú có chữ hợp đồng"
+ },
+ {
+  "id": 79,
+  "split": "test",
+  "category": "search",
+  "prompt": "danh sách mua đồ hôm bữa đâu rồi"
+ },
+ {
+  "id": 80,
+  "split": "test",
+  "category": "search",
+  "prompt": "lần cuối mình gặp anh Phát là khi nào"
+ },
+ {
+  "id": 81,
+  "split": "test",
+  "category": "search",
+  "prompt": "trong note của mình có nói gì về tiền cọc nhà không"
+ },
+ {
+  "id": 82,
+  "split": "test",
+  "category": "search",
+  "prompt": "coi lại mấy ý tưởng quà tặng mình từng viết"
+ },
+ {
+  "id": 83,
+  "split": "test",
+  "category": "search",
+  "prompt": "cuộc họp thứ hai rồi mình ghi những gì"
+ },
+ {
+  "id": 84,
+  "split": "test",
+  "category": "search",
+  "prompt": "mình có ghi biển số xe ở đâu không"
+ },
+ {
+  "id": 85,
+  "split": "test",
+  "category": "search",
+  "prompt": "sáng thứ năm mình bận gì không"
+ },
+ {
+  "id": 86,
+  "split": "test",
+  "category": "search",
+  "prompt": "tim lai ghi chu ve chuyen di Da Lat"
+ },
+ {
+  "id": 87,
+  "split": "test",
+  "category": "search",
+  "prompt": "cho xem hết các việc cần làm"
+ },
+ {
+  "id": 88,
+  "split": "test",
+  "category": "search",
+  "prompt": "mình đã hứa gửi gì cho sếp nhỉ, xem trong ghi chú giúp"
+ },
+ {
+  "id": 89,
+  "split": "test",
+  "category": "search",
+  "prompt": "ghi chú nào nhắc tới bảo hiểm xe"
+ },
+ {
+  "id": 90,
+  "split": "test",
+  "category": "search",
+  "prompt": "hôm bữa thầy dặn gì mình có lưu lại không"
+ },
+ {
+  "id": 91,
+  "split": "test",
+  "category": "search",
+  "prompt": "check giúp lịch cuối tuần này của tao"
+ },
+ {
+  "id": 92,
+  "split": "test",
+  "category": "search",
+  "prompt": "tên cái quán lẩu mình note tuần trước là gì"
+ },
+ {
+  "id": 93,
+  "split": "test",
+  "category": "search",
+  "prompt": "mở lại note về bài thuyết trình"
+ },
+ {
+  "id": 94,
+  "split": "test",
+  "category": "search",
+  "prompt": "mình có đặt nhắc đóng tiền điện chưa"
+ },
+ {
+  "id": 95,
+  "split": "test",
+  "category": "expert",
+  "prompt": "cho em hỏi nghỉ việc không báo trước thì công ty có được giữ lương không"
+ },
+ {
+  "id": 96,
+  "split": "test",
+  "category": "expert",
+  "prompt": "code giúp mình một con bot Telegram tự gửi giá vàng mỗi sáng"
+ },
+ {
+  "id": 97,
+  "split": "test",
+  "category": "expert",
+  "prompt": "bên thuê nhà phá hợp đồng trước hạn thì mình đòi bồi thường sao"
+ },
+ {
+  "id": 98,
+  "split": "test",
+  "category": "expert",
+  "prompt": "phân tích giúp chiến lược giá của Shopee so với TikTok Shop"
+ },
+ {
+  "id": 99,
+  "split": "test",
+  "category": "expert",
+  "prompt": "viết CV tiếng Anh cho vị trí kỹ sư cầu nối 5 năm kinh nghiệm"
+ },
+ {
+  "id": 100,
+  "split": "test",
+  "category": "expert",
+  "prompt": "chứng minh căn bậc hai của 2 là số vô tỉ"
+ },
+ {
+  "id": 101,
+  "split": "test",
+  "category": "expert",
+  "prompt": "máy lạnh nhà em chạy mà không mát, đồng hồ gas chỉ 40 psi, chẩn đoán giúp"
+ },
+ {
+  "id": 102,
+  "split": "test",
+  "category": "expert",
+  "prompt": "tính giúp khoản vay 2 tỷ lãi 9% trong 20 năm thì mỗi tháng trả bao nhiêu và tổng lãi"
+ },
+ {
+  "id": 103,
+  "split": "test",
+  "category": "expert",
+  "prompt": "lên giáo án dạy phân số cho lớp 4 trong 3 tiết"
+ },
+ {
+  "id": 104,
+  "split": "test",
+  "category": "expert",
+  "prompt": "docker compose của mình báo lỗi connection refused giữa 2 service, sửa sao"
+ },
+ {
+  "id": 105,
+  "split": "test",
+  "category": "expert",
+  "prompt": "viết kịch bản video 3 phút giới thiệu công ty nội thất"
+ },
+ {
+  "id": 106,
+  "split": "test",
+  "category": "expert",
+  "prompt": "nên cấu trúc prompt với RAG thế nào để giảm hallucination trong chatbot nội bộ"
+ },
+ {
+  "id": 107,
+  "split": "test",
+  "category": "expert",
+  "prompt": "thủ tục sang tên sổ đỏ khi mua đất ở Đà Nẵng gồm những bước nào và phí bao nhiêu"
+ },
+ {
+  "id": 108,
+  "split": "test",
+  "category": "expert",
+  "prompt": "đang uống thuốc huyết áp amlodipine thì có dùng chung với thuốc cảm được không"
+ },
+ {
+  "id": 109,
+  "split": "test",
+  "category": "expert",
+  "prompt": "dịch hợp đồng này sang tiếng Nhật chuẩn văn phong doanh nghiệp"
+ },
+ {
+  "id": 110,
+  "split": "test",
+  "category": "expert",
+  "prompt": "viet ham javascript kiem tra so nguyen to va giai thich do phuc tap"
+ },
+ {
+  "id": 111,
+  "split": "test",
+  "category": "expert",
+  "prompt": "so sánh React Native với Flutter cho team 3 người làm app bán hàng"
+ },
+ {
+  "id": 112,
+  "split": "test",
+  "category": "expert",
+  "prompt": "tóm tắt và phản biện các luận điểm trong bài nghiên cứu về học từ xa"
+ },
+ {
+  "id": 113,
+  "split": "test",
+  "category": "expert",
+  "prompt": "lập bảng dự toán chi phí xây nhà 2 tầng 80m2"
+ },
+ {
+  "id": 114,
+  "split": "test",
+  "category": "expert",
+  "prompt": "mở quán ăn thì cần xin những giấy phép gì theo quy định hiện hành"
+ },
+ {
+  "id": 115,
+  "split": "test",
+  "category": "expert",
+  "prompt": "thiết kế quy trình onboarding 30 ngày cho nhân viên mới"
+ },
+ {
+  "id": 116,
+  "split": "test",
+  "category": "expert",
+  "prompt": "giải hệ phương trình 3 ẩn: x+y+z=6, 2x-y+z=3, x+2y-z=2"
+ },
+ {
+  "id": 117,
+  "split": "test",
+  "category": "expert",
+  "prompt": "viết đơn khiếu nại gửi hãng hàng không vì huỷ chuyến không báo"
+ },
+ {
+  "id": 118,
+  "split": "test",
+  "category": "expert",
+  "prompt": "phân tích nguyên nhân dự án trễ tiến độ và đề xuất kế hoạch phục hồi"
+ },
+ {
+  "id": 119,
+  "split": "test",
+  "category": "expert",
+  "prompt": "tối ưu thuật toán gợi ý sản phẩm cho website có 200 nghìn món hàng"
+ },
+ {
+  "id": 120,
+  "split": "test",
+  "category": "chat",
+  "prompt": "hello em"
+ },
+ {
+  "id": 121,
+  "split": "test",
+  "category": "chat",
+  "prompt": "hôm nay trời mưa buồn ghê"
+ },
+ {
+  "id": 122,
+  "split": "test",
+  "category": "chat",
+  "prompt": "tạm biệt nhé, mai nói tiếp"
+ },
+ {
+  "id": 123,
+  "split": "test",
+  "category": "chat",
+  "prompt": "dịch sang tiếng Anh: tôi sẽ đến muộn 10 phút"
+ },
+ {
+  "id": 124,
+  "split": "test",
+  "category": "chat",
+  "prompt": "quốc gia nào đông dân nhất Đông Nam Á"
+ },
+ {
+  "id": 125,
+  "split": "test",
+  "category": "chat",
+  "prompt": "từ 'deadline' nghĩa là gì"
+ },
+ {
+  "id": 126,
+  "split": "test",
+  "category": "chat",
+  "prompt": "15 cộng 27 bằng mấy"
+ },
+ {
+  "id": 127,
+  "split": "test",
+  "category": "chat",
+  "prompt": "kể tên 3 loại trái cây miền Tây"
+ },
+ {
+  "id": 128,
+  "split": "test",
+  "category": "chat",
+  "prompt": "haha vui ghê"
+ },
+ {
+  "id": 129,
+  "split": "test",
+  "category": "chat",
+  "prompt": "mình vừa được thăng chức nè"
+ },
+ {
+  "id": 130,
+  "split": "test",
+  "category": "chat",
+  "prompt": "viết giúp câu chúc Tết ngắn gửi khách"
+ },
+ {
+  "id": 131,
+  "split": "test",
+  "category": "chat",
+  "prompt": "trái nghĩa với 'siêng năng' là gì"
+ },
+ {
+  "id": 132,
+  "split": "test",
+  "category": "chat",
+  "prompt": "sửa chính tả câu này: tôi đang suy nghỉ về việc nầy"
+ },
+ {
+  "id": 133,
+  "split": "test",
+  "category": "chat",
+  "prompt": "mèo có uống sữa bò được không"
+ },
+ {
+  "id": 134,
+  "split": "test",
+  "category": "chat",
+  "prompt": "một ki lô mét bằng bao nhiêu mét"
+ },
+ {
+  "id": 135,
+  "split": "test",
+  "category": "chat",
+  "prompt": "bạn có chạy được khi không có mạng không"
+ },
+ {
+  "id": 136,
+  "split": "test",
+  "category": "chat",
+  "prompt": "chán quá không biết làm gì"
+ },
+ {
+  "id": 137,
+  "split": "test",
+  "category": "chat",
+  "prompt": "ngủ mấy tiếng một ngày là đủ"
+ },
+ {
+  "id": 138,
+  "split": "test",
+  "category": "chat",
+  "prompt": "phở với bún bò, chọn món nào"
+ },
+ {
+  "id": 139,
+  "split": "test",
+  "category": "chat",
+  "prompt": "đặt tiêu đề cho email xin nghỉ phép"
+ },
+ {
+  "id": 140,
+  "split": "test",
+  "category": "chat",
+  "prompt": "cau nay dich sang tieng Viet la gi: see you tomorrow"
+ },
+ {
+  "id": 141,
+  "split": "test",
+  "category": "chat",
+  "prompt": "mùa thu Hà Nội có gì đẹp"
+ },
+ {
+  "id": 142,
+  "split": "test",
+  "category": "chat",
+  "prompt": "tôi tên Dũng, rất vui được gặp bạn"
+ },
+ {
+  "id": 143,
+  "split": "test",
+  "category": "chat",
+  "prompt": "ừ"
+ },
+ {
+  "id": 144,
+  "split": "test",
+  "category": "chat",
+  "prompt": "nhắn lại cho bạn mình là mình bận, viết sao cho khéo"
+ }
+]
