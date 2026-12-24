@@ -13,3 +13,5 @@ stage3/ghi_chu.json*
 stage3/log_*.txt
 stage3/out/
 __pycache__/
+stage3/kho_kien_thuc.db*
+stage3/tai_ve/

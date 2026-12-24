@@ -32,8 +32,8 @@ def messages(text, history=()):
     for u, a in list(history)[-3:]: m += [{"role": "user", "content": u}, {"role": "assistant", "content": a}]
     return m + [{"role": "user", "content": text}]
 
-def complete(msgs, url=None, max_tokens=220, temperature=0, timeout=300):
-    b = json.dumps({"messages": msgs, "max_tokens": max_tokens, "temperature": temperature, "cache_prompt": True,
+def complete(msgs, url=None, max_tokens=220, temperature=0, timeout=300, slot=None):
+    b = json.dumps({**({} if slot is None else {"id_slot": slot}), "messages": msgs, "max_tokens": max_tokens, "temperature": temperature, "cache_prompt": True,
                     "chat_template_kwargs": {"enable_thinking": False}}).encode()
     r = urllib.request.Request((url or URL) + "/v1/chat/completions", b, {"Content-Type": "application/json"})
     m = json.load(urllib.request.urlopen(r, timeout=timeout))["choices"][0]["message"]
@@ -83,8 +83,8 @@ def interpret(text, o, today=None):
     if len(a) > 1 and a[0] == a[-1] == '"': a = a[1:-1]
     return {"route": "chat", "answer": a}
 
-def respond(text, history=(), today=None):
-    return interpret(text, complete(messages(text, history)), today or datetime.date.today())
+def respond(text, history=(), today=None, slot=None):
+    return interpret(text, complete(messages(text, history), slot=slot), today or datetime.date.today())
 
 if __name__ == "__main__":
     import sys

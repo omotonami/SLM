@@ -2,20 +2,21 @@
 Ghi chú lưu ở ghi_chu.json. Chỉ mở cho chính máy này (127.0.0.1)."""
 import json, os, re, subprocess, sys, threading, time, urllib.request, datetime, webbrowser, atexit, shutil
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import slm_core, vn_time
+import slm_core, vn_time, kb
 H = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(H, "..", "stage1", "models")
 BASE = os.environ.get("SLM_MODEL", os.path.join(M, "qwen35_2b", "Qwen3.5-2B-Q4_K_M.gguf"))
 EXP = os.environ.get("SLM_EXPERT", os.path.join(M, "qwen35_9b", "Qwen3.5-9B-Q4_K_M.gguf"))
 DB = os.environ.get("SLM_NOTES", os.path.join(H, "ghi_chu.json")); PORT = int(os.environ.get("SLM_PORT", 7860))
 BIN = shutil.which("llama-server") or "/opt/homebrew/bin/llama-server"
+KB = kb.connect() if kb.ready() else None
 procs, lock, history = {}, threading.Lock(), []
 
-def server(name, model, port, ctx):
+def server(name, model, port, ctx, np=1):
     """Bật llama-server nếu chưa chạy, đợi nạp xong model."""
     if not os.path.exists(model): raise RuntimeError("Không thấy file model: " + os.path.abspath(model))
     if name not in procs or procs[name].poll() is not None:
         log = open(os.path.join(H, f"log_{name}.txt"), "w")
-        procs[name] = subprocess.Popen([BIN, "-m", model, "-c", str(ctx), "-np", "1", "-ngl", "99", "--port", str(port),
+        procs[name] = subprocess.Popen([BIN, "-m", model, "-c", str(ctx), "-np", str(np), "-ngl", "99", "--port", str(port),
                                         "--cache-ram", "0", "--ctx-checkpoints", "4"], stdout=log, stderr=log)
     for _ in range(240):
         if procs[name].poll() is not None: raise RuntimeError(f"llama-server tắt đột ngột, xem log_{name}.txt")
@@ -66,12 +67,17 @@ def search(text, notes, today):
 def handle(text):
     today = datetime.date.today()
     with lock:
-        r = slm_core.respond(text, history, today); notes = load()
+        r = slm_core.respond(text, history, today, slot=0); notes = load()
         # Câu ngắn bị đẩy lên chuyên gia nhưng khớp trọn từ khóa với ghi chú đã lưu -> trả ghi chú
         if r["route"] == "expert" and len(text) < 70:
             kw = {w for w in words(text) if w not in STOP and len(w) > 1}
             hit = [n for n in search(text, notes, today) if len(kw) >= 2 and kw <= set(words(n["raw"]))]
             if hit: r = {"route": "search", "query": text, "results": hit}
+        # Câu hỏi kiến thức: đọc kho offline rồi mới trả lời; không có nguồn thì nói rõ
+        if r["route"] in ("chat", "expert") and kb.is_fact(text):
+            a, src = kb.answer(text, kb.search(text, KB), slot=1) if KB else (None, [])
+            if a: r = {"route": "chat", "answer": a, "sources": src}
+            elif r["route"] == "chat": r["unsourced"] = True
         if r["route"] == "note":
             n = {"id": max([x["id"] for x in notes], default=0) + 1, "created": datetime.datetime.now().isoformat(timespec="seconds"), "done": False,
                  **{k: r[k] for k in ("type", "title", "time", "date_text", "date", "raw")}}
@@ -121,10 +127,10 @@ class W(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print("Đang nạp SLM...", flush=True)
-    try: slm_core.URL = os.environ.get("SLM_URL") or server("slm", BASE, 8090, 4096)
+    try: slm_core.URL = os.environ.get("SLM_URL") or server("slm", BASE, 8090, 8192, 2)
     except Exception as e: sys.exit(f"LỖI: {e}")
     if not os.environ.get("SLM_URL"):
-        try: slm_core.respond("chào")            # làm nóng cache system prompt
+        try: slm_core.respond("chào", slot=0)            # làm nóng cache system prompt
         except Exception as e: sys.exit(f"LỖI: {e}")
     u = f"http://127.0.0.1:{PORT}"; print("Sẵn sàng:", u, "(Ctrl+C để tắt)", flush=True)
     if not os.environ.get("SLM_URL"): webbrowser.open(u)

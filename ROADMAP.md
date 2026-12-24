@@ -41,7 +41,7 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 - ✅ App chat + ghi chú chạy offline (chay_slm.command)
 - ▶️ **Dùng thật 1 tuần, gom câu sai**
 - ⬜ Kiểm tra nhánh chuyên gia 9B trong app
-- ⬜ Độ đúng kiến thức: thêm kho tra cứu offline (RAG) hoặc đẩy câu hỏi kiến thức sang model lớn
+- ▶️ Kho kiến thức offline: code xong (kb.py, build_kb.py), chờ tạo kho Wikipedia trên Mac (tao_kho.command) rồi đo bằng eval_kb.py
 
 ## Chặng 3b – LoRA theo nghề ⬜ (chỉ làm khi prompt + quy tắc không đủ)
 - ⬜ Chốt 2–3 nghề pilot; thử prompt + kho tài liệu nghề trước, LoRA sau

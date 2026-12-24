@@ -33,5 +33,5 @@ try{const r=await post('/chat',{text:t});w.remove();
 if(r.route=='note'){add(r.note.title+(when(r.note)?'\n'+when(r.note):''),'','Đã lưu ghi chú');notes()}
 else if(r.route=='search')add(r.results.length?r.results.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');
 else if(r.route=='expert'){if(r.missing)add('Câu này cần model lớn, nhưng máy chưa có file model chuyên gia.','err');else{w=add('Câu này khó, đang hỏi model lớn trên máy. Có thể mất 1 đến 3 phút…');const a=await post('/expert',{text:t});w.remove();add(a.answer||'Model lớn không trả lời được.','','Chuyên gia (Qwen 9B, trên máy). Nên kiểm tra lại với việc luật, thuế, y tế.')}}
-else add(r.answer||'…')}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false;$('i').focus()}
+else add(r.answer||'…','',r.sources?'Theo Wikipedia: '+r.sources.join(', '):r.unsourced?'Trả lời theo trí nhớ của model, có thể sai':'')}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false;$('i').focus()}
 </script></html>
