@@ -55,13 +55,12 @@ def run(seq, flat):
     for i in range(len(seq)):
         while i + best < len(seq) and " " + " ".join(seq[i:i + best + 1]) + " " in flat: best += 1
     return best
-def search(q, con, k=3, n=700):
-    q = norm(q); kw = [w for w in tok(q) if w not in STOP] or tok(q); W = {}
-    nod = plain(q) == q; f = plain if nod else norm; ks = list(dict.fromkeys(kw)); out = []; C = candidates(q, con, 120, W)
+def rank(q, docs, W, k=3, n=700):
+    q = norm(q); kw = [w for w in tok(q) if w not in STOP] or tok(q)
+    nod = plain(q) == q; f = plain if nod else norm; ks = list(dict.fromkeys(kw)); out = []
     iw = {w: W.get(plain(w), 12.) for w in ks}; tot = sum(iw.values()); m = max(1, len(kw) - 1)
-    for rid in C:
-        title, part, links, z = con.execute("SELECT title, part, links, body FROM doc WHERE id=?", (rid,)).fetchone()
-        body = zlib.decompress(z).decode(); words = tok(f(title + " . " + body)); ws = set(words); flat = " " + " ".join(words) + " "
+    for rid, title, part, links, body in docs:
+        words = tok(f(title + " . " + body)); ws = set(words); flat = " " + " ".join(words) + " "
         tw = [w for w in tok(re.sub(r"\(.*?\)", "", f(title))) if w not in STOP]
         s = 3 * sum(iw[w] for w in ks if w in ws) / tot + 1.5 * max(0, run(kw, flat) - 1) / m + 1.0 * sum(" " + a + " " + b + " " in flat for a, b in zip(kw, kw[1:])) / m
         if tw: s += 1.2 * sum(w in iw for w in tw) / len(tw) * min(1, sum(iw[w] for w in set(tw) if w in iw) / tot + .3)
@@ -72,6 +71,11 @@ def search(q, con, k=3, n=700):
         seen[t] = seen.get(t, 0) + 1; res.append({"score": round(s, 2), "title": t, "text": snip(b, ks, f, n)})
         if len(res) == k: break
     return res
+
+def search(q, con, k=3, n=700):
+    W = {}; ids = candidates(norm(q), con, 120, W)
+    rows = [con.execute("SELECT id, title, part, links, body FROM doc WHERE id=?", (i,)).fetchone() for i in ids]
+    return rank(q, [(*r[:4], zlib.decompress(r[4]).decode()) for r in rows], W, k, n)
 
 SYS = "Bạn trả lời câu hỏi bằng tiếng Việt, CHỈ dựa vào tài liệu được đưa. Trả lời thẳng vào câu hỏi trong 1 đến 2 câu, chép đúng tên riêng và con số trong tài liệu. Nếu tài liệu không chứa câu trả lời, chỉ in: KHÔNG CÓ"
 RAW = [None]

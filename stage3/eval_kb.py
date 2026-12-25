@@ -104,14 +104,18 @@ Kim Lân là tác giả của tác phẩm nào|làng|vợ nhặt"""
 Q2 = [(l.split("|")[0], "|".join(l.split("|")[1:])) for l in Q2.split("\n")]
 Q = [(l.split("|")[0], "|".join(l.split("|")[1:])) for l in Q.split("\n")]
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--kb", action="store_true"); a.add_argument("--bo2",action="store_true"); a.add_argument("--phan",default="0/1"); a.add_argument("--chi-tiet",action="store_true"); a.add_argument("--url", default="http://127.0.0.1:8090"); a.add_argument("--limit-sec", type=float, default=1e9); a = a.parse_args()
-    slm_core.URL = a.url; i, n = map(int, a.phan.split("/")); Q = (Q2 if a.bo2 else Q)[i::n]; fn = f"out/kb_{int(a.kb)}{int(a.bo2)}{i}.json"; os.makedirs("out", exist_ok=True)
+    a = argparse.ArgumentParser(); a.add_argument("--kb", action="store_true"); a.add_argument("--web",action="store_true"); a.add_argument("--bo2",action="store_true"); a.add_argument("--phan",default="0/1"); a.add_argument("--chi-tiet",action="store_true"); a.add_argument("--url", default="http://127.0.0.1:8090"); a.add_argument("--limit-sec", type=float, default=1e9); a = a.parse_args()
+    slm_core.URL = a.url; i, n = map(int, a.phan.split("/")); Q = (Q2 if a.bo2 else Q)[i::n]; fn = f"out/kb_{int(a.kb)}{int(a.web)}{int(a.bo2)}{i}.json"; os.makedirs("out", exist_ok=True)
     R = json.load(open(fn)) if os.path.exists(fn) else {}; con = kb.connect() if a.kb else None; t0 = time.time()
     for q, rx in Q:
         if q in R: continue
         if time.time() - t0 > a.limit_sec: break
         src, docs, o, kb.RAW[0] = [], [], None, None
         if con: docs = kb.search(q, con); o, src = kb.answer(q, docs)
+        if a.web and not o:
+            import web
+            try: docs = web.search(q); o, src = kb.answer(q, docs)
+            except OSError as e: print('MẠNG LỖI', e)
         if not o:
             r = slm_core.respond(q); o = r.get("answer") or "[" + r["route"] + "]"
         R[q] = {"tra_loi": o, "nguon": src, "tim_thay": [d["title"] for d in docs], "tho": kb.RAW[0], "doan_dung": any(re.search(rx, d["text"].lower()) for d in docs), "dung": bool(re.search(rx, o.lower()))}
