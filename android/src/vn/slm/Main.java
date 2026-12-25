@@ -8,7 +8,7 @@ public class Main extends Activity {
   static final String URL_ = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf";
   static final String SHA = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"; static final long SIZE = 1280835840L; static final int PORT = 18090;
   static final String KB_URL = "https://github.com/omotonami/SLM/releases/download/kho-@KBTAG@/kho_kien_thuc.db", KB_SHA = "@KBSHA@"; static final long KB_SIZE = @KBSIZE@L;
-  static final Set<String> HOSTS = new HashSet<String>(Arrays.asList("vi.wikipedia.org", "news.google.com", "api.open-meteo.com", "geocoding-api.open-meteo.com"));
+  static final Set<String> HOSTS = new HashSet<String>(Arrays.asList("vi.wikipedia.org", "news.google.com", "vnexpress.net", "tuoitre.vn", "api.open-meteo.com", "geocoding-api.open-meteo.com"));
   SQLiteDatabase kb;
   WebView web; File dir, model; volatile java.lang.Process proc; volatile boolean busy; final ExecutorService io = Executors.newCachedThreadPool(); final Object lock = new Object();
 

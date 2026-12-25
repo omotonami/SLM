@@ -12,7 +12,7 @@ input[type=text]{flex:1;min-width:0;font:inherit;padding:10px 14px;border:1px so
 button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;padding:8px 14px;min-height:44px}.p{background:var(--acc);color:#fff;border:0;font-weight:600}button:disabled{opacity:.5}
 .n{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}.n div{flex:1;min-width:0;overflow-wrap:anywhere}.n small{color:var(--mut);display:block}.d div{text-decoration:line-through;color:var(--mut)}.n input{width:24px;height:24px}
 .row{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.row span{flex:1}.row small{display:block;color:var(--mut)}.row input[type=text]{flex:0 0 42%}.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--acc)}.m button.ln{border:0;background:none;padding:6px 0;text-align:left;min-height:44px;color:var(--acc);width:100%}.ln small{display:block;color:var(--mut)}
-#setup{padding:32px 24px;gap:14px;overflow:auto}#setup h1{font-size:24px;line-height:1.25;margin:0}#setup p{margin:0}progress{width:100%;height:10px;accent-color:var(--acc)}
+.sum{display:block;color:var(--ink)}#setup{padding:32px 24px;gap:14px;overflow:auto}#setup h1{font-size:24px;line-height:1.25;margin:0}#setup p{margin:0}progress{width:100%;height:10px;accent-color:var(--acc)}
 </style>
 <section id="setup" hidden><h1>Tải một lần, sau đó dùng không cần mạng</h1><p>Model @MODELMB@ MB. Nên dùng Wi-Fi và giữ app mở. Mất mạng thì bấm lại để tải tiếp.</p><p id="ram"></p>
 <button class="p" id="dl">Tải về</button><button id="pk">Chọn file model có sẵn trên máy</button><p id="st" aria-live="polite"></p><progress id="pg" max="100" value="0" hidden></progress></section>
@@ -20,7 +20,7 @@ button{font:inherit;border-radius:10px;border:1px solid var(--line);background:v
 <section id="chat" hidden><div class="sc" id="log" aria-live="polite"></div><form id="f"><input type="text" id="i" aria-label="Tin nhắn" placeholder="Nhắn gì đó…" autocomplete="off"><button class="p" id="b">Gửi</button></form></section>
 <section id="notes" hidden><div class="sc" id="ns" style="gap:0"></div></section>
 <section id="cfg" hidden><div class="sc">
-<label class="row"><span>Tìm trên mạng<small>Thời tiết, tin tức, kiến thức. Chỉ gửi câu hỏi loại này đi. Ghi chú và trò chuyện luôn ở trong máy.</small></span><input type="checkbox" id="net"></label>
+<label class="row"><span>Tìm trên mạng<small>Thời tiết, tin tức, mua sắm, kiến thức. Chỉ gửi câu hỏi loại này đi. Ghi chú và trò chuyện luôn ở trong máy.</small></span><input type="checkbox" id="net"></label>
 <label class="row"><span>Nơi bạn ở<small>Để hỏi "mai có mưa không"</small></span><input type="text" id="plc" placeholder="Đà Nẵng"></label>
 <div class="row"><span>Kho Wikipedia trong máy<small id="kbs"></small></span><button id="kbb"></button></div><p id="kbp" class="t" aria-live="polite"></p>
 <p class="t" id="ver"></p></div></section>
@@ -49,9 +49,13 @@ function onToast(t){add(t,'err')}
 const netOn=()=>A.pref('net')!='off',get=u=>new Promise((r,j)=>{wait[++seq]=[r,j];A.get(seq,u)});
 function btn(m,t,f){const b=el('button','',t);b.onclick=()=>f(b);m.append(b);return b}
 const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com/search?q='+encodeURIComponent(q)));
-async function web(k,t,now){const q=Web.clean(t);if(!netOn())return add('Bạn đang tắt tìm trên mạng. Bật lại trong Cài đặt.');if(!A.online())return add('Đang không có mạng nên chưa tra được.');
+function shop(t){const s=Web.shop(t);if(!s)return add('Bạn muốn mua gì? Nhắn ví dụ "tìm mua tai nghe dưới 500k".');const m=add(s.q[0].toUpperCase()+s.q.slice(1)+(s.max?'\nTối đa '+s.vnd:''),'','Tìm chỗ mua, bấm để xem giá thật');for(const[n,u]of s.links)btn(m,n,()=>A.open(u));return m}
+async function learn(t){const q=Web.learn(t),a=await know(/là gì|là ai/i.test(q)?q:q+' là gì');return a?google(show(a),q):google(add('Chưa tìm được bài phù hợp'+(netOn()&&A.online()?'.':', và đang không dùng mạng.')),q)}
+async function web(k,t,now){if(k=='learn')return learn(t);const q=Web.clean(t);if(!netOn())return add('Bạn đang tắt tìm trên mạng. Bật lại trong Cài đặt.');if(!A.online())return add('Đang không có mạng nên chưa tra được.');
 try{if(k=='weather'){const r=await Web.weather(t,A.pref('place'),now,get);if(r.need){waitPlace=t;return add('Bạn ở đâu? Nhắn tên nơi đó, ví dụ "Đà Nẵng", mình sẽ nhớ cho lần sau.')};if(r.place&&!A.pref('place'))A.setPref('place',r.place);return add(r.text,'',r.src)}
 if(k=='web'&&Core.isFact(q)){const a=await online(q);if(a)return google(show(a),q)}
+if(k=='shop')return shop(t);
+if(k=='news'){const D=await Web.digest(t,now,get);if(D.length){const m=add('','','Điểm tin, bấm để đọc cả bài');for(const n of D){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.append(el('b','',n.title),el('span','sum',n.sum),el('small','',n.source+', '+n.ago))}return m}}
 const L=await Web.news(t,now,get);if(!L.length)return google(add('Không có tin nào khớp.'),q);const m=add('','','Tin trên mạng, bấm để đọc');for(const n of L){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.textContent=n.title;b.append(el('small','',n.source+', '+n.ago))}google(m,q)}
 catch(e){google(add('Không lấy được từ mạng ('+e.message+').','err'),q)}}
 async function expert(t,btn){btn.disabled=true;const w=add('Đang viết…');try{const o=await llm([{role:'system',content:'Trả lời bằng tiếng Việt, ngắn gọn, có cấu trúc. Nói rõ chỗ không chắc chắn. Không bịa số liệu hay điều luật.'},{role:'user',content:t}],600,.3);w.remove();add(o.replace(/\*\*/g,''),'','Model nhỏ trả lời, dễ sai. Đừng dựa vào cho việc luật, thuế, y tế.')}catch(e){w.remove();add('Lỗi: '+e.message,'err')}btn.disabled=false}
@@ -69,13 +73,13 @@ if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso
 if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.split(':').map(Number),at=new Date(y,mo-1,d,h,p);if(at>now){const ok=A.askNotify();m.append(el('div','t',(n.type!='reminder'&&at-now>9e5?'Sẽ báo trước 15 phút':'Sẽ báo lúc '+n.time)+(ok?'':'. Nhớ bấm cho phép thông báo.')))}}
 
 if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
-else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn')}
+else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length)google(m,t)}
 else if(r.route=='expert'){const m=add('Việc này nên giao cho app AI lớn hơn. Bấm nút, câu hỏi được điền sẵn.');btn(m,'Chuyển sang app AI khác',()=>A.share(t+'\n\n(Trả lời bằng tiếng Việt, nói rõ chỗ nào chưa chắc chắn.)')).className='p';btn(m,'Trả lời nháp tại máy',b=>expert(t,b))}
 else if(Web.punt(r.answer)){if(Web.open(t)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
 else{last=t;hist.push([t,r.answer]);hist=hist.slice(-3);const F=Core.isFact(t),m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
 async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();
-try{await llm(Core.messages('chào'),4);w.remove();add('Sẵn sàng sau '+Math.round((Date.now()-t0)/1000)+' giây. Mình chạy ngay trên máy này, không cần mạng.\nThử nhắn "mai 9h họp với khách" hoặc "thời tiết hôm nay".')}catch(e){w.remove();const m=add('Không chạy được model trên '+A.device()+'.\n'+e.message,'err'),b=el('button','','Thử lại');b.onclick=start;m.append(b);return}$('b').disabled=false}
+try{await llm(Core.messages('chào'),4);w.remove();add('Sẵn sàng sau '+Math.round((Date.now()-t0)/1000)+' giây. Mình chạy ngay trên máy này, không cần mạng.\nThử nhắn "mai 9h họp với khách" "tin tức hôm nay" hoặc "tìm mua tai nghe dưới 500k".')}catch(e){w.remove();const m=add('Không chạy được model trên '+A.device()+'.\n'+e.message,'err'),b=el('button','','Thử lại');b.onclick=start;m.append(b);return}$('b').disabled=false}
 function onProgress(t,p){const c=!$('cfg').hidden;(c?$('kbp'):$('st')).textContent=t+': '+p+'%';if(c)return;$('pg').hidden=false;$('pg').value=p;$('dl').disabled=$('pk').disabled=true}
 function onFile(err){if(!$('nav').hidden){$('kbb').disabled=false;$('kbp').textContent=err;cfg();return}$('dl').disabled=$('pk').disabled=false;$('pg').hidden=true;$('st').textContent=err;$('st').className=err?'err':'';if(!err&&A.hasModel())start()}
 if(A.hasModel())start();else{$('setup').hidden=false;const r=+A.ram();$('ram').textContent=A.device()+', RAM '+r+' GB.'+(!A.ok64()?' Máy này chạy Android 32-bit nên không chạy được model.':r<3.5?' RAM có thể không đủ, nên có từ 4 GB.':'');if(!A.ok64()){$('dl').hidden=$('pk').hidden=true;$('ram').className='err'}}

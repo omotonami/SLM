@@ -86,3 +86,4 @@ SLM là sổ tay biết giao việc, không phải bách khoa toàn thư. Không
 - 2026-12-25: SLM chạy offline trên Galaxy S20 FE. Kho Wikipedia đưa điểm kiến thức từ 21 lên 42/50.
 - 2026-12-25: Bản 0.6. So 6 model, giữ 2B. Sửa lỗi lời nhắc có thể đến trễ.
 - 2026-12-25: Bản 0.7. Lỗi từ dùng thật: "Tao đang ở Đà nẵng, mai mưa hay nắng" không được tra, model hứa tra rồi thôi. Thêm test_chat.js chạy lại đúng đoạn chat đó.
+- 2026-12-25: Chốt lõi 0.7 là cuộc sống hàng ngày: ghi chú, mua sắm (mở Shopee/Tiki/Google theo món và tầm tiền), tin tức có tóm tắt của tòa soạn (RSS VnExpress, Tuổi Trẻ), tìm hiểu về X, tìm kiếm. Lĩnh vực khác tải thêm sau.
