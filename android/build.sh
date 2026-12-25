@@ -1,9 +1,11 @@
 #!/bin/bash
-# Dựng APK trên Ubuntu: apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless binutils-aarch64-linux-gnu binutils-arm-linux-gnueabihf
+# Dựng APK trên Ubuntu: apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless binutils-aarch64-linux-gnu binutils-arm-linux-gnueabihf patchelf
 set -e; cd "$(dirname "$0")"; V=b12110; W=${WORK:-/tmp/slmapk}; J=/usr/lib/android-sdk/platforms/android-23/android.jar
 python3 gen_js.py; python3 test_giong.py; mkdir -p "$W"; [ -d "$W/llama-$V" ] || curl -sL https://github.com/ggml-org/llama.cpp/releases/download/$V/llama-$V-bin-android-arm64.tar.gz | tar xz -C "$W"
 rm -rf "$W/o"; mkdir -p "$W/o/lib/arm64-v8a" "$W/o/c"; L="$W/llama-$V"; O="$W/o/lib/arm64-v8a"
 cp $L/libllama-server-impl.so $L/libllama-common.so $L/libllama.so $L/libmtmd.so $L/libggml.so $L/libggml-base.so $L/libggml-cpu-*.so $O/; cp $L/llama-server $O/libslmserver.so; aarch64-linux-gnu-strip $O/*.so
+# Tự tìm thư viện cạnh file chạy, không phụ thuộc LD_LIBRARY_PATH
+patchelf --page-size 16384 --set-rpath '$ORIGIN' $O/libslmserver.so; readelf -d $O/libslmserver.so | grep -i runpath
 # Thư viện rỗng cho máy 32-bit: để app cài được và tự báo lý do, thay vì "Ứng dụng chưa được cài đặt"
 mkdir -p "$W/o/lib/armeabi-v7a"; echo '.globl slm32; slm32: bx lr' | arm-linux-gnueabihf-as -o "$W/o/s.o" -; arm-linux-gnueabihf-ld -shared -o "$W/o/lib/armeabi-v7a/libslm32.so" "$W/o/s.o"
 javac -nowarn -source 8 -target 8 -encoding UTF-8 -bootclasspath $J -d "$W/o/c" src/vn/slm/*.java -Xlint:none
