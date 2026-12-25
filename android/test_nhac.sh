@@ -8,7 +8,9 @@ echo '[{"id":1,"created":"'$C'","done":false,"type":"reminder","title":"DON CON"
 adb push n.json $F/notes.json; U=$(adb shell stat -c %u $F | tr -d '\r'); adb shell chown $U:$U $F/notes.json; adb shell restorecon $F/notes.json
 adb shell am start -W -n vn.slm/.Main >/dev/null; sleep 8; adb shell cat $F/notes.json; echo; adb shell input keyevent 3; adb shell am kill vn.slm
 adb shell dumpsys alarm | grep -B2 -A3 'nhac\.' | head -40; adb logcat -d | grep -E ' slm +:|(Killing|died|Force stopping|Start proc).*vn.slm' | tail; S1=$(adb shell pidof system_server); adb shell date; sleep 150; adb shell date; S2=$(adb shell pidof system_server); echo "KIEM system_server truoc=$S1 sau=$S2"
-adb logcat -d | grep -E 'FATAL EXCEPTION IN SYSTEM|WATCHDOG|Fatal signal|system_server.*(died|crash)|Zygote.*(exit|died)|lowmemorykiller.*system' | head -8 | sed 's/^/KIEM /'
+adb logcat -d | grep -E ' slm +:|vn\.slm' | tail -45 | cut -c1-230 | sed 's/^/KIEM /'
+adb shell dumpsys alarm > al.txt; wc -l al.txt | sed 's/^/KIEM /'; grep -n -iE 'removal history|vn\.slm|10192|u0a192' al.txt | head -40 | cut -c1-230 | sed 's/^/KIEM /'
+adb shell dumpsys notification --noredact | wc -l | sed 's/^/KIEM thongbao dong /'; adb shell dumpsys package vn.slm | grep -E 'EXACT|POST_NOTI|stopped=' | sed 's/^/KIEM /'
 adb shell dumpsys notification --noredact | grep -E 'pkg=vn.slm|android.title=|android.text=' | grep -A2 vn.slm | tee n.txt
 adb shell dumpsys alarm | grep -B1 -A2 'nhac\.' | tail -12; adb logcat -d | grep -E 'FATAL|AndroidRuntime.*vn.slm|E slm|(Killing|died|Force stopping).*vn.slm' | head -20
 grep -q 'DON CON' n.txt && ! grep -q 'DA XONG\|HOP MAI' n.txt && echo "NHẮC VIỆC: ĐẠT"
