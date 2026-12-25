@@ -54,15 +54,19 @@ const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com
 function shop(t){const s=Web.shop(t);if(!s)return add('Bạn muốn mua gì? Nhắn ví dụ "tìm mua tai nghe dưới 500k".');const m=add(s.q[0].toUpperCase()+s.q.slice(1)+(s.max?'\nTối đa '+s.vnd:''),'','Tìm chỗ mua, bấm để xem giá thật');for(const[n,u]of s.links)btn(m,n,()=>A.open(u));return m}
 const call=(f,...a)=>new Promise((r,j)=>{wait[++seq]=[r,j];A[f](seq,...a)}),TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'?';
 let here=null;const locate=()=>call('locate').then(x=>{here=JSON.parse(x)}).catch(()=>{});
-// SLM viết lại câu thiếu dấu hoặc nói tắt thành câu tiếng Việt đủ ý cho các công cụ. Lệch số hay lệch chữ so với câu gốc thì bỏ, dùng câu gốc.
-const USYS='Viết lại câu cuối của người dùng thành MỘT câu tiếng Việt chuẩn, đủ dấu, đủ chủ đề, để công cụ khác hiểu được. Câu nói tắt thì lấy chủ đề từ các câu trước. Giữ nguyên tên riêng, con số và ý muốn. Không trả lời câu hỏi. Chỉ in câu viết lại.';
-const FOL=/^(?:còn|thế|vậy|rồi|ừ)(?![\p{L}])|thì sao|(?:^|\s)(?:nó|cái đó|cái này|ở đó|chỗ đó|ông ấy|bà ấy|ông đó|người đó|loại đó)(?![\p{L}])/iu,W_=s=>Core.strip(s).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
-async function understand(raw,fx){const bare=Core.strip(raw)===raw&&W_(raw).length>1&&/\p{L}{2}/u.test(raw),fol=hist.length&&W_(fx).length<=8&&FOL.test(fx);if(!bare&&!fol)return null;
-const U=[['mai co phai di hop khong','Mai có phải đi họp không?'],['nhan cho me la con ve tre','Nhắn cho mẹ là con về trễ']].flatMap(([a,b])=>[{role:'user',content:a},{role:'assistant',content:b}]);
-const ctx=fol?'Các câu trước: '+hist.map(h=>h[0]).join(' / ')+'\nCâu cuối: ':'';
-let o=(await llm([{role:'system',content:USYS},...U,{role:'user',content:ctx+raw}],80,0,1)).split('\n')[0].replace(/^["“]|["”]$/g,'').trim();
-const a=W_(raw),b=new Set(W_(o)),d=x=>(x.match(/\d+/g)||[]).join();if(!o||o.length>raw.length+(fol?90:20)||(fol?!d(raw).split(',').every(n=>d(o).includes(n)):d(o)!=d(raw)))return null;
-const keep=a.filter(x=>b.has(x)).length/a.length;if(keep<(fol?.4:.85))return null;return{text:o,same:!fol&&W_(o).join(' ')==a.join(' ')}}
+// SLM chuẩn hóa câu cho công cụ, hai bước: (1) thêm dấu, ngữ pháp GBNF chỉ cho đổi dấu chứ không đổi được chữ; (2) câu nói tắt thì viết lại cho đủ chủ đề.
+const VA={a:'aàáảãạăằắẳẵặâầấẩẫậ',e:'eèéẻẽẹêềếểễệ',i:'iìíỉĩị',o:'oòóỏõọôồốổỗộơờớởỡợ',u:'uùúủũụưừứửữự',y:'yỳýỷỹỵ',d:'dđ'},W_=s=>Core.strip(s).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
+const gbnf=s=>'root ::= '+s.match(/[aeiouyd]|[^aeiouyd]+/g).map(x=>VA[x]?'['+VA[x]+']':JSON.stringify(x)).join(' ');
+const llmG=(messages,max,grammar)=>new Promise((r,j)=>{wait[++seq]=[r,j];A.llm(seq,JSON.stringify({messages,id_slot:1,max_tokens:max,temperature:0,cache_prompt:true,grammar,chat_template_kwargs:{enable_thinking:false}}))}).then(s=>(JSON.parse(s).choices[0].message.content||'').trim());
+const say2=L=>L.flatMap(([a,b])=>[{role:'user',content:a},{role:'assistant',content:b}]);
+async function accent(raw){const s=raw.toLowerCase().replace(/[^\p{L}\p{N} .,:?!@%/-]/gu,'').replace(/\s+/g,' ').trim();if(!s||s.length>120||/@/.test(s))return null;
+const o=await llmG([{role:'system',content:'Thêm dấu tiếng Việt cho câu gõ không dấu. Giữ nguyên từng chữ, chỉ thêm dấu.'},...say2([['mai co phai di hop khong','mai có phải đi họp không'],['bat quat len giup tao','bật quạt lên giúp tao'],['nhan cho me la con ve tre','nhắn cho mẹ là con về trễ'],['cach nau canh chua ca loc','cách nấu canh chua cá lóc'],['thu do nuoc duc la gi','thủ đô nước đức là gì']]),{role:'user',content:s}],160,gbnf(s));
+return W_(o).join(' ')==W_(raw).join(' ')?o[0].toUpperCase()+o.slice(1):null}
+const FOL=/^(?:còn|thế|vậy|rồi|ừ)(?![\p{L}])|thì sao|(?:^|\s)(?:nó|cái đó|cái này|ở đó|chỗ đó|ông ấy|bà ấy|ông đó|người đó|loại đó)(?![\p{L}])/iu;
+async function understand(raw,fx){let t=raw,ch=false;if(Core.strip(raw)===raw&&W_(raw).length>1&&/\p{L}{2}/u.test(raw)){const a=await accent(raw).catch(()=>null);if(a&&a.toLowerCase()!=raw.toLowerCase()){t=a;ch=true}}
+if(hist.length&&W_(t).length<=8&&FOL.test(t)){const o=(await llm([{role:'system',content:'Viết lại câu cuối thành MỘT câu hỏi đầy đủ chủ đề, lấy chủ đề từ các câu trước. Giữ nguyên tên riêng, con số. Không trả lời câu hỏi. Chỉ in câu viết lại.'},...say2([['Các câu trước: tháp Eiffel cao bao nhiêu mét\nCâu cuối: còn tháp Tokyo thì sao','Tháp Tokyo cao bao nhiêu mét?'],['Các câu trước: ai là tác giả Dế Mèn phiêu lưu ký\nCâu cuối: ông ấy sinh năm nào','Tác giả Dế Mèn phiêu lưu ký sinh năm nào?']]),{role:'user',content:'Các câu trước: '+hist.map(h=>h[0]).join(' / ')+'\nCâu cuối: '+t}],80,0,1)).split('\n')[0].replace(/^["“]|["”]$/g,'').trim();
+const src=new Set(W_(hist.map(h=>h.join(' ')).join(' ')+' '+t));if(o&&o.length<140&&W_(o).filter(w=>src.has(w)).length/W_(o).length>=.7&&(t.match(/\d+/g)||[]).every(n=>o.includes(n)))return{text:o,same:true}}
+return ch?{text:t,same:true}:null}
 // ---- Gọi app khác ----
 const did=(e,ok)=>add(e||ok,e?'err':'',e?'':'Đã làm');
 function ask2(txt,B){const m=add(txt,'','Cần bạn xác nhận');for(const[n,f]of B)btn(m,n,b=>{m.querySelectorAll('button').forEach(x=>x.disabled=true);const e=f();if(e)add(e,'err')});btn(m,'Thôi',()=>m.querySelectorAll('button').forEach(x=>x.disabled=true));return m}
@@ -106,7 +110,7 @@ const local=async t=>A.hasKb()?read(t,await find(Core.terms(t)),'Wikipedia trong
 const know=async t=>await local(t)||await online(t).catch(()=>null);
 function show(k){return add(k.answer,'','Theo '+k.src+': '+k.source)}
 async function send(raw){const t=Web.fix(raw),r=await quick(t);if(r!==undefined)return r;
-const u=await understand(raw,t).catch(()=>null);if(u&&u.text!=raw){add('Hiểu là: '+u.text,'t');const f=Web.fix(u.text),q=await quick(f);if(q!==undefined)return q;return talk(u.same||hist.length&&FOL.test(t)?u.text:raw,f,new Date())}
+const u=await understand(raw,t).catch(()=>null);if(u&&u.text!=raw){add('Hiểu là: '+u.text,'t');const f=Web.fix(u.text),q=await quick(f);if(q!==undefined)return q;return talk(u.text,f,new Date())}
 last=null;return talk(raw,t,new Date())}
 // việc nhận ra được ngay, không cần model
 async function quick(t){const now=new Date();{const k=Web.clock(t,now);if(k){last=null;return add(k)}}
