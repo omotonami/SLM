@@ -92,7 +92,7 @@ public class Main extends Activity {
 
   class Api {
     @JavascriptInterface public boolean hasModel() { return model.exists() && model.length() == SIZE; }
-    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.7"; }
+    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.8"; }
     @JavascriptInterface public boolean ok64() { return Build.SUPPORTED_64_BIT_ABIS.length > 0; }
     @JavascriptInterface public boolean hasKb() { return kbReady(); }
     @JavascriptInterface public void find(final int id, final String terms) { io.execute(new Runnable() { public void run() { try { js("onLlm", id, true, Main.find(kb(), terms, 120)); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
@@ -106,7 +106,7 @@ public class Main extends Activity {
     /** Chỉ gọi được các nguồn mở đã liệt kê; chỉ chạy khi người dùng bật "Tìm trên mạng". */
     @JavascriptInterface public void get(final int id, final String url) { io.execute(new Runnable() { public void run() { HttpURLConnection c = null; try {
       URL u = new URL(url); if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost()) || "off".equals(pref("net"))) throw new IOException("Không được phép");
-      c = (HttpURLConnection) u.openConnection(); c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setRequestProperty("User-Agent", "SLM-Viet/0.7 (https://github.com/omotonami/SLM)");
+      c = (HttpURLConnection) u.openConnection(); c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setRequestProperty("User-Agent", "SLM-Viet/0.8 (https://github.com/omotonami/SLM)");
       int code = c.getResponseCode(); if (code != 200) throw new IOException("Mã " + code); js("onLlm", id, true, read(c.getInputStream())); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } finally { if (c != null) c.disconnect(); } } }); }
     @JavascriptInterface public void open(String url) { if (url.startsWith("https://")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { js("onToast", "Máy không có trình duyệt."); } }
     @JavascriptInterface public void share(String text) { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Chuyển câu hỏi sang app")); }
