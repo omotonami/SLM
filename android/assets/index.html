@@ -30,7 +30,7 @@ const $=x=>document.getElementById(x),el=(t,c,x)=>{const e=document.createElemen
 let N=[];try{N=JSON.parse(A.load())}catch(e){}// Có giờ mà không nói ngày: hôm nay, hoặc ngày mai nếu giờ đó đã qua
 function fill(n,at){if(n.time&&!n.date&&!n.date_text){const[h,m]=n.time.split(':').map(Number),d=new Date(at.getFullYear(),at.getMonth(),at.getDate(),h,m);if(d<=at)d.setDate(d.getDate()+1);n.date=Core.iso(d)}return n}
 if(N.some(n=>n.time&&!n.date&&!n.date_text)){N.forEach(n=>fill(n,new Date(n.created)));A.save(JSON.stringify(N))}
-let hist=[],seq=0;const wait={};
+let hist=[],seq=0,last=null,waitPlace=null;const wait={};
 function onLlm(id,ok,s){const w=wait[id];delete wait[id];if(w)ok?w[0](s):w[1](Error(s))}
 const find=t=>new Promise((r,j)=>{wait[++seq]=[r,j];A.find(seq,JSON.stringify(t))}).then(JSON.parse);
 const llm=(messages,max,temp,slot)=>new Promise((r,j)=>{wait[++seq]=[r,j];A.llm(seq,JSON.stringify({messages,id_slot:slot||0,max_tokens:max||220,temperature:temp||0,cache_prompt:true,chat_template_kwargs:{enable_thinking:false}}))}).then(s=>{const m=JSON.parse(s).choices[0].message;return((m.content||'')+(m.tool_calls||[]).map(t=>'<tool_call>'+JSON.stringify(t.function)).join('')).trim()});
@@ -50,7 +50,7 @@ const netOn=()=>A.pref('net')!='off',get=u=>new Promise((r,j)=>{wait[++seq]=[r,j
 function btn(m,t,f){const b=el('button','',t);b.onclick=()=>f(b);m.append(b);return b}
 const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com/search?q='+encodeURIComponent(q)));
 async function web(k,t,now){const q=Web.clean(t);if(!netOn())return add('Bạn đang tắt tìm trên mạng. Bật lại trong Cài đặt.');if(!A.online())return add('Đang không có mạng nên chưa tra được.');
-try{if(k=='weather'){const r=await Web.weather(t,A.pref('place'),now,get);if(r.need)return add('Bạn ở đâu? Nhắn ví dụ "thời tiết Đà Nẵng", mình sẽ nhớ cho lần sau.');if(r.place&&!A.pref('place'))A.setPref('place',r.place);return add(r.text,'',r.src)}
+try{if(k=='weather'){const r=await Web.weather(t,A.pref('place'),now,get);if(r.need){waitPlace=t;return add('Bạn ở đâu? Nhắn tên nơi đó, ví dụ "Đà Nẵng", mình sẽ nhớ cho lần sau.')};if(r.place&&!A.pref('place'))A.setPref('place',r.place);return add(r.text,'',r.src)}
 if(k=='web'&&Core.isFact(q)){const a=await online(q);if(a)return google(show(a),q)}
 const L=await Web.news(t,now,get);if(!L.length)return google(add('Không có tin nào khớp.'),q);const m=add('','','Tin trên mạng, bấm để đọc');for(const n of L){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.textContent=n.title;b.append(el('small','',n.source+', '+n.ago))}google(m,q)}
 catch(e){google(add('Không lấy được từ mạng ('+e.message+').','err'),q)}}
@@ -59,8 +59,10 @@ async function read(t,R,src){const d=Core.useful(Core.rank(t,R,3,700));if(!d.len
 const local=async t=>A.hasKb()?read(t,await find(Core.terms(t)),'Wikipedia trong máy'):null,online=async t=>netOn()&&A.online()?read(t,await Web.wiki(t,get),'Wikipedia trên mạng').catch(()=>null):null;
 const know=async t=>await local(t)||await online(t).catch(()=>null);
 function show(k){return add(k.answer,'','Theo '+k.src+': '+k.source)}
-async function send(t){const now=new Date(),kd=Web.kind(t);if(kd){await web(kd,t,now);return}
-if(Core.isFact(t)&&!Core.full(t,N,now).length){const k=await know(t);if(k){show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
+async function send(t){const now=new Date(),c={last,place:waitPlace},p=Web.plan(t,c);waitPlace=null;
+if(p){if(p.k=='none')return add('Bạn muốn tra câu gì? Nhắn cả câu giúp mình.');last=p.q;if(p.k=='btn')return google(add('Câu này có chuyện riêng của bạn nên mình không tự gửi lên mạng. Bấm nút nếu vẫn muốn tìm.'),p.q);await web(p.k,p.q,now);return}
+last=null;
+if(Core.isFact(t)&&!Core.full(t,N,now).length){const k=await know(t);if(k){last=t;show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
 const o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
 if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso(now)+'T'+now.toTimeString().slice(0,8),done:false,type:r.type,title:r.title,time:r.time,date_text:r.date_text,date:r.date,raw:r.raw};fill(n,now);N.push(n);keep();const m=add(n.title+(when(n)?'\n'+when(n):''),'','Đã lưu ghi chú');
@@ -69,7 +71,8 @@ if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.spli
 if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
 else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn')}
 else if(r.route=='expert'){const m=add('Việc này nên giao cho app AI lớn hơn. Bấm nút, câu hỏi được điền sẵn.');btn(m,'Chuyển sang app AI khác',()=>A.share(t+'\n\n(Trả lời bằng tiếng Việt, nói rõ chỗ nào chưa chắc chắn.)')).className='p';btn(m,'Trả lời nháp tại máy',b=>expert(t,b))}
-else{hist.push([t,r.answer]);hist=hist.slice(-3);const F=Core.isFact(t),m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
+else if(Web.punt(r.answer)){if(Web.open(t)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
+else{last=t;hist.push([t,r.answer]);hist=hist.slice(-3);const F=Core.isFact(t),m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
 async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();
 try{await llm(Core.messages('chào'),4);w.remove();add('Sẵn sàng sau '+Math.round((Date.now()-t0)/1000)+' giây. Mình chạy ngay trên máy này, không cần mạng.\nThử nhắn "mai 9h họp với khách" hoặc "thời tiết hôm nay".')}catch(e){w.remove();const m=add('Không chạy được model trên '+A.device()+'.\n'+e.message,'err'),b=el('button','','Thử lại');b.onclick=start;m.append(b);return}$('b').disabled=false}

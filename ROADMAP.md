@@ -53,7 +53,8 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 - ✅ Việc khó: chuyển câu hỏi sang app AI có sẵn trên máy, không dùng khóa API
 - ✅ APK 0.6: tìm trên mạng (thời tiết, tin tức, Wikipedia), kho offline thành tùy chọn, mục Cài đặt
 - ✅ Chạy thật trên Galaxy S20 FE: sẵn sàng sau 14 giây, 5/5 câu thử đúng
-- ▶️ **Dùng thật bản 0.5, gom câu sai**
+- ▶️ APK 0.7: tự tra khi hỏi thời tiết kiểu tự nhiên, hiểu câu nối "kiểm tra đi", "kết quả đâu" (chờ ký và thử trên máy thật)
+- ▶️ **Dùng thật, gom câu sai**
 - ⬜ iOS
 
 ## Nguyên tắc (chốt 2026-12-25)
@@ -84,3 +85,4 @@ SLM là sổ tay biết giao việc, không phải bách khoa toàn thư. Không
 - 2026-12-25: Đo lại v1 bằng eval thật (48%), bỏ v1. Bản slm_core đạt 95%, có app chạy offline.
 - 2026-12-25: SLM chạy offline trên Galaxy S20 FE. Kho Wikipedia đưa điểm kiến thức từ 21 lên 42/50.
 - 2026-12-25: Bản 0.6. So 6 model, giữ 2B. Sửa lỗi lời nhắc có thể đến trễ.
+- 2026-12-25: Bản 0.7. Lỗi từ dùng thật: "Tao đang ở Đà nẵng, mai mưa hay nắng" không được tra, model hứa tra rồi thôi. Thêm test_chat.js chạy lại đúng đoạn chat đó.
