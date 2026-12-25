@@ -48,14 +48,15 @@ $('net').onchange=e=>A.setPref('net',e.target.checked?'on':'off');$('plc').oncha
 $('tv').onchange=e=>{A.setPref('tavily',e.target.value.trim());cfg()};
 $('kbb').onclick=()=>{if(A.hasKb()){A.dropKb();cfg()}else{$('kbb').disabled=true;$('kbp').textContent='Đang kết nối…';A.getKb()}};
 function onToast(t){add(t,'err')}
-const netOn=()=>A.pref('net')!='off',get=u=>new Promise((r,j)=>{wait[++seq]=[r,j];A.get(seq,u)});
+const netOn=()=>A.pref('net')!='off',get1=u=>new Promise((r,j)=>{wait[++seq]=[r,j];A.get(seq,u)}),get=u=>get1(u).catch(()=>new Promise(z=>setTimeout(z,700)).then(()=>get1(u)));
 function btn(m,t,f){const b=el('button','',t);b.onclick=()=>f(b);m.append(b);return b}
 const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com/search?q='+encodeURIComponent(q)));
 function shop(t){const s=Web.shop(t);if(!s)return add('Bạn muốn mua gì? Nhắn ví dụ "tìm mua tai nghe dưới 500k".');const m=add(s.q[0].toUpperCase()+s.q.slice(1)+(s.max?'\nTối đa '+s.vnd:''),'','Tìm chỗ mua, bấm để xem giá thật');for(const[n,u]of s.links)btn(m,n,()=>A.open(u));return m}
 const tav=()=>A.pref('tavily')?q=>new Promise((r,j)=>{wait[++seq]=[r,j];A.search(seq,q)}):null;
 // Tìm, đọc, rồi trả lời kèm nguồn. Trả về null nếu không có nguồn nào.
 async function research(t,q){if(!netOn()||!A.online())return null;const w=add('Đang tìm: '+q);let D=[];try{D=Core.pick(q,await Web.find(q,new Date(),get,tav()))}catch(e){}
-if(!D.length){w.remove();return null}w.textContent='Đang đọc '+D.length+' nguồn…';let a=null;try{a=Core.ground(t,D,await llm(Core.webAsk(t,D),260,0,1))}finally{w.remove()}
+if(!D.length){w.remove();return null}if(HEALTH.test(t)){w.remove();const m=nosrc(t);D.forEach(d=>{const b=btn(m,'',()=>A.open(d.url));b.className='ln';b.textContent=d.title;b.append(el('small','',d.site))});return m}
+w.textContent='Đang đọc '+D.length+' nguồn…';let a=null;try{a=Core.ground(t,D,await llm(Core.webAsk(t,D),260,0,1))}finally{w.remove()}
 const m=add(a||'Mình đã đọc '+D.length+' nguồn nhưng chưa thấy câu trả lời rõ. Mở nguồn gần nhất:','',a?'Tổng hợp từ mạng':'');D.forEach((d,i)=>{if(a&&!a.includes('['+(i+1)+']'))return;const b=btn(m,'',()=>A.open(d.url));b.className='ln';b.textContent='['+(i+1)+'] '+d.title;b.append(el('small','',d.site))});
 if(Web.find.err){m.append(el('div','t','Tavily lỗi ('+Web.find.err+'), đang dùng nguồn dự phòng.'));Web.find.err=''}
 last=t;if(a){hist.push([t,a.replace(/ ?\[\d\]/g,'').slice(0,400)]);hist=hist.slice(-3)}return m}
@@ -69,7 +70,7 @@ const L=await Web.news(t,now,get);if(!L.length)return google(add('Không có tin
 catch(e){google(add('Không lấy được từ mạng ('+e.message+').','err'),q)}}
 const RISK=/luật|thuế|thủ tục|khiếu nại|kiện|hợp đồng|bệnh|thuốc|triệu chứng|đau|liều|vay|lãi suất|đầu tư|cổ phiếu|bảo hiểm/iu,hand=(m,t)=>btn(m,'Chuyển sang app AI khác',()=>A.share(t+'\n\n(Trả lời bằng tiếng Việt, nói rõ chỗ nào chưa chắc chắn.)'));
 const HEALTH=/bệnh|thuốc|triệu chứng|đau|liều|sốt|nấc|cảm lạnh|cảm cúm|bị cảm|bị ho|viêm|dị ứng|ngộ độc|mang thai|bầu|huyết áp|tiểu đường|tiêu chảy|táo bón|mất ngủ|chóng mặt|bỏng/iu;
-const nosrc=t=>hand(google(add('Chưa tìm được nguồn đáng tin cho câu này. Chuyện sức khỏe nên mình không đoán.'),t),t);
+const nosrc=t=>hand(google(add('Chuyện sức khỏe mình không tự tóm tắt, vì tóm sai có thể hại bạn. Đọc nguồn bên dưới hoặc hỏi bác sĩ, dược sĩ. Khẩn cấp thì gọi 115.'),t),t);
 async function doit(t,hard){if(hard&&HEALTH.test(t)){last=t;return nosrc(t)}const o=(await llm([{role:'system',content:hard?'Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào việc, tối đa 8 dòng. Nói rõ chỗ không chắc chắn. Không bịa số liệu hay điều luật. Không markdown.':'Bạn làm ĐÚNG việc người dùng yêu cầu rồi dừng: viết, dịch, tóm tắt, sửa câu, tính toán. Chỉ in kết quả, không giải thích thêm, không hỏi lại, không markdown. Dịch thì chỉ in bản dịch. Tính thì in phép tính và đáp số.'},{role:'user',content:t}],hard?420:320,hard?.2:0,1)).replace(/\*\*|^#+ /gm,'').trim();
 const m=add(o||'…','',hard?(RISK.test(t)?'Model nhỏ trả lời, dễ sai. Đừng dựa vào cho việc luật, thuế, y tế, tiền bạc.':'Model nhỏ trả lời, việc khó nên hỏi thêm app AI lớn'):'');if(hard)hand(m,t);hist.push([t,o.slice(0,300)]);hist=hist.slice(-3);last=null;return m}
 async function read(t,R,src){const d=Core.useful(Core.rank(t,R,3,700));if(!d.length)return null;const a=Core.check(t,d,await llm(Core.ask(t,d),160,0,1));return a&&{...a,src}}
@@ -97,7 +98,7 @@ if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{co
 else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length&&!pv)google(m,t)}
 else if(r.route=='web'||r.route=='expert'){const q=r.query||fx;if(pv||!await research(bare?q:t,q)){const m=await doit(t,true);if(pv&&netOn())btn(m,'Tra mạng câu này',b=>{b.disabled=true;research(t,q)})}}
 else if(Web.punt(r.answer)||Web.echo(t,r.answer)){if(Web.open(fx)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
-else{last=t;const F=Core.isFact(t)||Web.unsure(t);if(F&&ask&&await research(t,fx))return;if(F&&HEALTH.test(t))return nosrc(t);hist.push([t,r.answer]);hist=hist.slice(-3);const m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
+else{last=t;const F=Core.isFact(t)||Web.unsure(t);if(F&&ask&&await research(t,fx))return;if(F&&HEALTH.test(t))return nosrc(t);if(Core.isFact(fx))return google(add('Chưa tìm được nguồn cho câu này nên mình không đoán.'),fx);hist.push([t,r.answer]);hist=hist.slice(-3);const m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
 async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();
 try{await llm(Core.messages('chào'),4);w.remove();add('Sẵn sàng sau '+Math.round((Date.now()-t0)/1000)+' giây. Mình chạy ngay trên máy này, không cần mạng.\nThử nhắn "mai 9h họp với khách" "tin tức hôm nay" hoặc "tìm mua tai nghe dưới 500k".')}catch(e){w.remove();const m=add('Không chạy được model trên '+A.device()+'.\n'+e.message,'err'),b=el('button','','Thử lại');b.onclick=start;m.append(b);return}$('b').disabled=false}
