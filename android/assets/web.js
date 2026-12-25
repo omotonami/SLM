@@ -9,7 +9,7 @@ const WXQ=r(B+'(?:mưa|nắng|bão|nhiệt độ|lạnh|nóng|rét)'+W),END=r('\
 // "Tao đang ở Đà Nẵng, mai mưa hay nắng", "cho tao biết...": chữ "tao" ở đây không phải chuyện riêng
 const own=t=>t.replace(r(B+'(?:mình|tao|tui|tôi|em)(?: (?:đang|hiện|sống))* (?=(?:ở|tại)'+W+')','giu'),'').replace(r(B+'cho (?:mình|tao|tui|tôi|em) (?:biết|hỏi|xem)'+W),'');
 const GEAR=r(B+'(?:áo mưa|mang (?:theo )?(?:ô|dù)|áo ấm|áo khoác|áo lạnh|áo rét)'+W);
-function wx(t){if(r('thời tiết|dự báo mưa').test(t))return true;const s=own(t);if(ME.test(s)||NT.test(s))return false;if(GEAR.test(s)&&ASK.test(s)&&r(B+'(?:cần|nên|phải|mang|mặc|đem)'+W).test(s))return true;
+function wx(t){if(r('thời tiết|dự báo mưa').test(t))return true;const s=own(t);if(ME.test(s)||NT.test(s))return false;if(r('(?:^|\\s)trời (?:(?:hôm nay|nay|mai|ngày mai|bây giờ|bên ngoài|ngoài kia|(?:ở|tại) [^?]+?) )?(?:thế nào|ra sao|sao rồi|(?:có )?đẹp không)').test(s))return true;if(GEAR.test(s)&&ASK.test(s)&&r(B+'(?:cần|nên|phải|mang|mặc|đem)'+W).test(s))return true;
  if(NODEG.test(s))return WXQ.test(s)&&r(B+'(?:trời|hôm nay|mai|chiều nay|tối nay|cuối tuần|ngoài trời|ở|tại)'+W).test(s)&&END.test(s)&&!HAY.test(s)&&!DEG.test(s);
  return HAY.test(s)&&(TM.test(s)||s.length<30)||DEG.test(s)&&TM.test(s)||WXQ.test(s)&&TM.test(s)&&END.test(s)}
 // Mua sắm: chỉ nhận câu HỎI mua (giá, ở đâu, loại nào, tầm tiền). "mai mua gạo", "cần mua quà cho mẹ" vẫn là ghi chú
@@ -23,9 +23,10 @@ function shop(t){t=t.normalize('NFC');const m=t.match(BUD);let max=0;if(m){const
  const q=t.replace(BUD,' ').replace(SDROP,' ').replace(/[?!,.:]+/g,' ').replace(/\s+/g,' ').trim();if(!q)return null;const vnd=max?max.toLocaleString('vi-VN')+'đ':'';
  return{q,max,vnd,links:[['Shopee','https://shopee.vn/search?keyword='+E(q)+(max?'&maxPrice='+max:'')],['Tiki','https://tiki.vn/search?q='+E(q)+(max?'&price=0,'+max:'')],['Google','https://www.google.com/search?q='+E(q+' giá'+(max?' dưới '+vnd:''))]]}}
 const NEAR=r(B+'(?:gần đây|gần nhất|gần nhà|quanh đây|gần chỗ (?:tao|mình|tôi))'+W+'|^(?:chỉ )?đường (?:đi )?(?:tới|đến|ra|về|từ) |^(?:từ .+ )?(?:đi|tới|đến) .+ (?:đi )?(?:đường nào|bao xa|mất bao lâu|bao nhiêu (?:km|cây))');
-const near=t=>NEAR.test(t)&&!NT.test(t)&&!C.parse(t,new Date()).time&&t.length<90,map=t=>'https://www.google.com/maps/search/?api=1&query='+E(clean(t.normalize('NFC')));
+const SPOT=r('^(?:(?:tìm|kiếm|có|gợi ý|cho (?:tao|mình|tôi) (?:xin|biết)) )?(?:(?:mấy|vài|các|những|chỗ|địa chỉ) )?(?:quán|tiệm|nhà hàng|khách sạn|homestay|cửa hàng|siêu thị|nhà thuốc|cây xăng|atm|chỗ|địa điểm|bệnh viện|phòng khám|chợ)'+W+'.* (?:ở|tại|gần) \\S');
+const near=t=>(NEAR.test(t)||SPOT.test(clean(t)))&&!NT.test(t)&&!C.parse(t,new Date()).time&&t.length<90,map=t=>'https://www.google.com/maps/search/?api=1&query='+E(clean(t.normalize('NFC')));
 const learn=t=>clean(t.normalize('NFC').replace(LEARN,''));
-function kind(t){t=t.normalize('NFC');if(EXPL.test(t))return wx(clean(t))?'weather':'web';if(wx(t))return'weather';if(LEARN.test(t))return'learn';if(near(t))return'map';{const k=t.trim().split(/\s+/).length<=6&&!ME.test(t)&&!NT.test(t)&&!C.parse(t,new Date()).time&&topic(t);if(k&&k[0]!='tin-moi-nhat')return'news'}if(shopping(t))return'shop';
+function kind(t){t=t.normalize('NFC');if(EXPL.test(t))return wx(clean(t))?'weather':near(t)?'map':'web';if(wx(t))return'weather';if(LEARN.test(t))return'learn';if(near(t))return'map';{const k=t.trim().split(/\s+/).length<=6&&!ME.test(t)&&!NT.test(t)&&!C.parse(t,new Date()).time&&topic(t);if(k&&k[0]!='tin-moi-nhat')return'news'}if(shopping(t))return'shop';
  if(ME.test(t)&&!/^.{0,6}cho (?:mình|tao|tôi|tui) (?:biết|xem)/iu.test(t))return null;
  if(r('^thời sự|^tin (?:tức )?về |tin tức|tin (?:mới|nóng|thời sự)|có tin gì|báo (?:nói|đưa|viết) gì|tỷ giá|tỉ giá|kết quả (?:trận|bóng đá|xổ số|bầu cử)|lịch thi đấu|'+B+'giá (?:vàng|xăng|dầu|đô|usd|yên|bitcoin|cà phê|heo hơi|lúa|bạc|điện|chứng khoán|cổ phiếu)').test(t))return'news';return null}
 const clean=t=>t.replace(EXPL,'').replace(/[?!.]+\s*$/,'').trim();
@@ -62,6 +63,7 @@ function plan(t,c){t=t.normalize('NFC').trim();const f=t.replace(/[.,!?…]+/g,'
  return null}
 // Model hứa đi tra, hoặc đẩy việc tra cho người dùng: app phải tự tra thay
 const PUNT=r(B+'(?:sẽ|để mình|đang) (?:[\\p{L}]+ )?(?:tra cứu|tra|kiểm tra|tìm kiếm|tìm)'+W+'|'+B+'(?:nên|hãy|có thể) (?:[\\p{L}]+ )?(?:kiểm tra|tra cứu|xem|theo dõi) (?:[\\p{L}]+ ){0,3}(?:dự báo|trang|website|nguồn|tin tức|bản tin|ứng dụng|app)'+W+'|không (?:có|thể)(?: [\\p{L}]+){0,3} (?:thời gian thực|cập nhật|truy cập|internet)'+W);
+const unsure=t=>{t=t.normalize('NFC');return!r(B+'(?:bạn|mày|em|mình|tao|tui|tôi)'+W).test(t)&&(ASK.test(t)||r('^(?:cách|hướng dẫn|mẹo|làm sao|làm thế nào|tại sao|vì sao)'+W).test(t))};
 const punt=o=>PUNT.test(o.normalize('NFC')),open=t=>{t=t.normalize('NFC');return(ASK.test(t)||HAY.test(t)||r(B+'(?:ai|đâu|nào|vì sao)'+W).test(t))&&!ME.test(own(t))};
 // Làm theo yêu cầu: viết, dịch, tóm tắt, sửa câu, tính. Máy tự làm, không lưu thành ghi chú, không đẩy đi nơi khác
 const REQ=r('^(?:(?:hãy|làm ơn|giúp (?:mình|tao|tôi|tui)|giúp|mày|bạn) )*(?:viết|soạn|dịch|tóm tắt|tóm lược|rút gọn|viết lại|diễn đạt lại|sửa (?:lỗi|chính tả|câu|lại)|giải thích|tính|đổi \\d|quy đổi|đặt (?:tên|tiêu đề)|gợi ý|liệt kê|so sánh|kể|làm thơ|nghĩ (?:giúp|hộ))'+W);
@@ -69,4 +71,11 @@ const req=t=>REQ.test(t.normalize('NFC'))&&!r('^(?:tính|kể|gợi ý) (?:ra|l�
 const THU=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
 function clock(t,now){t=t.normalize('NFC');if(r('^(?:hôm nay|bữa nay|nay)(?: là)? (?:thứ mấy|ngày mấy|ngày bao nhiêu|mùng mấy|ngày gì)|^(?:bây giờ|giờ)?(?: là)? ?mấy giờ(?: rồi)?\\s*\\??$').test(t.trim()))return THU[now.getDay()]+', '+now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()+', '+now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
  const m=t.match(r('còn (?:bao nhiêu|mấy) ngày (?:nữa )?(?:là |thì )?(?:đến|tới) (.+?)\\s*\\??$'));if(m){const d=C.parse(m[1],now).date||(r('giáng sinh|noel').test(m[1])?C.parse('25/12',now).date:r('năm mới|tết dương|tết tây').test(m[1])?C.parse('1/1',now).date:null);if(d){const[y,mo,dd]=d.split('-').map(Number),n=R((new Date(y,mo-1,dd)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);return'Còn '+n+' ngày nữa đến '+dd+'/'+mo+'/'+y+'.'}}return null}
-const X={req,clock,near,map,shop,learn,topic,digest,plan,punt,open,kind,clean,place,weather,news,wiki};if(typeof module!='undefined')module.exports=X;else g.Web=X})(typeof window!='undefined'?window:globalThis);
+// Phép tính tiền hàng ngày do code làm, model nhỏ tính hay sai
+const MN='(\\d+(?:[.,]\\d+)?)\\s*(?:(tỷ|tỉ|triệu|tr|củ)\\s*(\\d{1,3})?|(nghìn|ngàn|k))?';
+function num(a,u,tail,k){let n=parseFloat(a.replace(',','.'));if(/^\d{1,3}(\.\d{3})+$/.test(a))n=+a.replace(/\./g,'');if(u){const m=/^t[ỷỉ]$/iu.test(u)?1e9:1e6;n=n*m+(tail?+tail*(tail.length==1?m/10:tail.length==2?m/100:m/1000):0)}else if(k)n*=1e3;return n}
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('vi-VN');
+function calc(t){t=t.normalize('NFC');if(NT.test(t)||C.parse(t,new Date()).time)return null;let m=t.match(r(MN+'\\s*%\\s*(?:của|trên|trong)?\\s*'+MN));if(m&&!m[2]&&!m[4]){const b=num(m[5],m[6],m[7],m[8]);return m[1].replace('.',',')+'% của '+fmt(b)+' = '+fmt(b*parseFloat(m[1].replace(',','.'))/100)}
+ m=t.match(r(MN+'\\s*(chia đều cho|chia đều|chia cho|chia(?! sẻ| tay| buồn| vui)|nhân với|nhân(?! viên| dịp| tiện| vật| dân| sự)|cộng với|cộng(?! đồng| tác| sự)|trừ đi|trừ(?! khi| phi)|[x×*+])\\s*(?:cho )?'+MN));if(!m)return null;
+ const a=num(m[1],m[2],m[3],m[4]),b=num(m[6],m[7],m[8],m[9]),o=/^chia/iu.test(m[5])?'÷':/^nhân|[x×*]/iu.test(m[5])?'×':/^cộng|\+/iu.test(m[5])?'+':'−';if(o=='÷'&&!b)return null;return fmt(a)+' '+o+' '+fmt(b)+' = '+fmt(o=='÷'?a/b:o=='×'?a*b:o=='+'?a+b:a-b)}
+const X={unsure,calc,req,clock,near,map,shop,learn,topic,digest,plan,punt,open,kind,clean,place,weather,news,wiki};if(typeof module!='undefined')module.exports=X;else g.Web=X})(typeof window!='undefined'?window:globalThis);
