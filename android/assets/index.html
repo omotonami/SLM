@@ -65,13 +65,14 @@ async function read(t,R,src){const d=Core.useful(Core.rank(t,R,3,700));if(!d.len
 const local=async t=>A.hasKb()?read(t,await find(Core.terms(t)),'Wikipedia trong máy'):null,online=async t=>netOn()&&A.online()?read(t,await Web.wiki(t,get),'Wikipedia trên mạng').catch(()=>null):null;
 const know=async t=>await local(t)||await online(t).catch(()=>null);
 function show(k){return add(k.answer,'','Theo '+k.src+': '+k.source)}
-async function send(t){const now=new Date();{const k=Web.clock(t,now);if(k){last=null;return add(k)}}
+async function send(raw){const now=new Date(),t=Web.fix(raw);{const k=Web.clock(t,now);if(k){last=null;return add(k)}}
 {const k=Web.calc(t);if(k){last=null;return add(k,'','Máy tính')}}
 if(Web.req(t)){waitPlace=null;return doit(t,false)}
 const c={last,place:waitPlace},p=Web.plan(t,c);waitPlace=null;
 if(p){if(p.k=='none')return add('Bạn muốn tra câu gì? Nhắn cả câu giúp mình.');last=p.q;if(p.k=='btn')return google(add('Câu này có chuyện riêng của bạn nên mình không tự gửi lên mạng. Bấm nút nếu vẫn muốn tìm.'),p.q);await web(p.k,p.q,now);return}
-last=null;
-if(Core.isFact(t)&&!Core.full(t,N,now).length){const k=await know(t);if(k){last=t;show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
+last=null;return talk(raw,t,now)}
+async function talk(t,fx,now){
+if(Core.isFact(fx)&&!Core.full(t,N,now).length){const k=await know(fx);if(k){last=t;show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
 const o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
 if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso(now)+'T'+now.toTimeString().slice(0,8),done:false,type:r.type,title:r.title,time:r.time,date_text:r.date_text,date:r.date,raw:r.raw};fill(n,now);N.push(n);keep();const m=add(n.title+(when(n)?'\n'+when(n):''),'','Đã lưu ghi chú');
@@ -80,7 +81,7 @@ if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.spli
 if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
 else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length)google(m,t)}
 else if(r.route=='expert')await doit(t,true)
-else if(Web.punt(r.answer)){if(Web.open(t)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
+else if(Web.punt(r.answer)||Web.echo(t,r.answer)){if(Web.open(fx)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
 else{last=t;hist.push([t,r.answer]);hist=hist.slice(-3);const F=Core.isFact(t)||Web.unsure(t),m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
 async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();

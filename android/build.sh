@@ -1,7 +1,7 @@
 #!/bin/bash
 # Dựng APK trên Ubuntu: apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless binutils-aarch64-linux-gnu binutils-arm-linux-gnueabihf patchelf
 set -e; cd "$(dirname "$0")"; V=b12110; W=${WORK:-/tmp/slmapk}; J=/usr/lib/android-sdk/platforms/android-23/android.jar
-python3 gen_js.py; python3 test_giong.py; node test_web.js; mkdir -p "$W"; [ -d "$W/llama-$V" ] || curl -sL https://github.com/ggml-org/llama.cpp/releases/download/$V/llama-$V-bin-android-arm64.tar.gz | tar xz -C "$W"
+python3 gen_js.py; python3 test_giong.py; node test_web.js; node test_cau.js; mkdir -p "$W"; [ -d "$W/llama-$V" ] || curl -sL https://github.com/ggml-org/llama.cpp/releases/download/$V/llama-$V-bin-android-arm64.tar.gz | tar xz -C "$W"
 rm -rf "$W/o"; mkdir -p "$W/o/lib/arm64-v8a" "$W/o/c"; L="$W/llama-$V"; O="$W/o/lib/arm64-v8a"
 cp $L/libllama-server-impl.so $L/libllama-common.so $L/libllama.so $L/libmtmd.so $L/libggml.so $L/libggml-base.so $L/libggml-cpu-*.so $O/; cp $L/llama-server $O/libslmserver.so; aarch64-linux-gnu-strip $O/*.so
 # Tự tìm thư viện cạnh file chạy, không phụ thuộc LD_LIBRARY_PATH
