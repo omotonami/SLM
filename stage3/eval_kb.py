@@ -53,7 +53,7 @@ hồ nước ngọt nào sâu nhất thế giới|baikal|bai-can
 kênh đào Suez nối biển nào với biển nào|hồng hải|biển đỏ"""
 Q = [(l.split("|")[0], "|".join(l.split("|")[1:])) for l in Q.split("\n")]
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--kb", action="store_true"); a.add_argument("--url", default="http://127.0.0.1:8090"); a.add_argument("--limit-sec", type=float, default=1e9); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--kb", action="store_true"); a.add_argument("--chi-tiet",action="store_true"); a.add_argument("--url", default="http://127.0.0.1:8090"); a.add_argument("--limit-sec", type=float, default=1e9); a = a.parse_args()
     slm_core.URL = a.url; fn = "out/kb_" + ("co" if a.kb else "khong") + ".json"; os.makedirs("out", exist_ok=True)
     R = json.load(open(fn)) if os.path.exists(fn) else {}; con = kb.connect() if a.kb else None; t0 = time.time()
     for q, rx in Q:
@@ -68,5 +68,6 @@ if __name__ == "__main__":
     if len(R) < len(Q): sys.exit(f"CÒN {len(Q)-len(R)}")
     for q, r in R.items():
         if not r["dung"]: print("XX", q, "=>", r["tra_loi"][:140].replace("\n", " "), "|", r["nguon"] or r["tim_thay"])
+        elif a.chi_tiet and r["nguon"]: print("ok", q, "=>", r["tra_loi"][:140].replace("\n", " "), "|", r["nguon"])
     s = [r for r in R.values() if r["nguon"]]
     print(f"\nĐÚNG {sum(r['dung'] for r in R.values())}/{len(R)} | có nguồn {len(s)}, trong đó đúng {sum(r['dung'] for r in s)}")

@@ -2,8 +2,7 @@
 python3 build_kb.py              tự tải từ dumps.wikimedia.org rồi tạo kho_kien_thuc.db
 python3 build_kb.py FILE...      dùng file đã tải (.json/.json.gz/.json.bz2 cirrus, hoặc .xml.bz2)
 Tải dở thì chạy lại, sẽ tải tiếp. Mỗi file tải xong được xử lý rồi xóa để đỡ tốn ổ cứng."""
-import bz2, gzip, html, json, os, re, shutil, sqlite3, subprocess, sys, time, urllib.parse, urllib.request, zlib
-import vn_time
+import bz2, gzip, html, json, os, re, sqlite3, subprocess, sys, time, urllib.parse, urllib.request, zlib
 H = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get("SLM_KB", os.path.join(H, "kho_kien_thuc.db")); TMP = os.path.join(H, "tai_ve")
 ROOT = "https://dumps.wikimedia.org/other/cirrus_search_index/"; XML = "https://dumps.wikimedia.org/viwiki/latest/viwiki-latest-pages-articles.xml.bz2"
 UA = {"User-Agent": "SLM-Viet-offline-kb/1.0"}
@@ -66,39 +65,62 @@ def chunks(op, tx, n):
         if len(cur) + len(s) > 950 and cur: yield cur; parts += 1; cur = ""
         cur = (cur + " " + s[:950]).strip()
     if len(cur) > 200 and parts < n: yield cur
+def pack(ids, val):
+    o = bytearray(); last = 0
+    for d, v in zip(ids, val):
+        n = d - last; last = d
+        while n > 127: o.append(n & 127 | 128); n >>= 7
+        o.append(n); o.append(v)
+    return bytes(o)
 def main(files):
-    local = bool(files); src = cirrus
+    import numpy as np, kb
+    from array import array
+    TOP = int(os.environ.get("SLM_KB_TOP", 130000)); local = bool(files)
     if not local:
         print("Đang tìm bản Wikipedia tiếng Việt mới nhất...", flush=True)
         try: files = discover()
         except OSError as e: print("Không đọc được danh sách:", e); files = []
         if not files: print("Dùng bản XML dự phòng."); files = [XML]
         print(len(files), "file:", *files, sep="\n  ", flush=True)
-    if shutil.disk_usage(H).free < 8e9: sys.exit("Ổ cứng còn dưới 8GB, cần dọn bớt trước.")
-    part = OUT + ".tmp"; con = sqlite3.connect(part)
-    con.executescript("""PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
-      CREATE TABLE IF NOT EXISTS doc(id INTEGER PRIMARY KEY, title TEXT, part INT, links INT, body BLOB);
-      CREATE TABLE IF NOT EXISTS xong(f TEXT PRIMARY KEY);
-      CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(title, body, content='', tokenize='unicode61');""")
-    done = {r[0] for r in con.execute("SELECT f FROM xong")}; n = seen = 0; t0 = time.time()
-    rid = con.execute("SELECT coalesce(max(id),0) FROM doc").fetchone()[0]
+    A, seen, t0 = [], 0, time.time()
     for u in files:
-        name = os.path.basename(u)
-        if name in done: continue
-        p = u if local else fetch(u); rd = xml if ".xml" in name else cirrus
-        print("Xử lý", name, flush=True); con.execute("BEGIN")
-        for title, al, op, tx, lk in rd(p):
+        p = u if local else fetch(u); print("Đọc", os.path.basename(p), flush=True)
+        for title, al, op, tx, lk in (xml if ".xml" in p else cirrus)(p):
             seen += 1
-            if seen % 50000 == 0: print(f"  đã đọc {seen} bài, giữ {n} ({time.time()-t0:.0f}s)", flush=True)
-            size = len(op) + len(tx)
-            if size < 150 or (lk < 3 and size < 900): continue      # bỏ bài sơ khai do bot tạo, ít ai nhắc tới
-            n += 1
-            for i, c in enumerate(chunks(op, tx, 12 if lk >= 100 else 5 if lk >= 20 else 2 if lk >= 5 else 0)):
-                rid += 1; con.execute("INSERT INTO doc VALUES(?,?,?,?,?)", (rid, title, i, lk, zlib.compress(c.encode())))
-                con.execute("INSERT INTO fts(rowid,title,body) VALUES(?,?,?)", (rid, vn_time.strip(title + (" ; " + " ; ".join(al[:8]) if i == 0 else "")).lower(), vn_time.strip(c).lower()))
-        con.execute("INSERT INTO xong VALUES(?)", (name,)); con.execute("COMMIT")
+            if seen % 100000 == 0: print(f"  đã đọc {seen}, giữ {len(A)} ({time.time()-t0:.0f}s)", flush=True)
+            if len(op) + len(tx) < 200 or (lk < 3 and not local) or re.search(r"\(định hướng\)$", title): continue
+            A.append((lk, title, al[:8], zlib.compress(json.dumps([op[:1400], tx[:11000]], ensure_ascii=False).encode(), 1)))
         if not local: os.remove(p); os.remove(p + ".ok")
-    if not rid: sys.exit("Không đọc được bài nào, gửi lại log này.")
-    print("Tối ưu chỉ mục..."); con.execute("INSERT INTO fts(fts) VALUES('optimize')"); con.commit(); con.close(); os.replace(part, OUT)
-    print(f"XONG: {OUT} ({os.path.getsize(OUT)/1e6:.0f} MB)")
+    if not A: sys.exit("Không đọc được bài nào, gửi lại log này.")
+    A.sort(key=lambda x: (-x[0], x[1])); print(f"{len(A)} bài đủ điều kiện, giữ {min(TOP, len(A))}. Bài cuối có {A[:TOP][-1][0]} liên kết tới", flush=True)
+    part = OUT + ".tmp"
+    if os.path.exists(part): os.remove(part)
+    con = sqlite3.connect(part); con.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA page_size=8192; CREATE TABLE doc(id INTEGER PRIMARY KEY, title TEXT, part INT, links INT, body BLOB); CREATE TABLE term(t TEXT PRIMARY KEY, df INT, p BLOB) WITHOUT ROWID; CREATE TABLE meta(k TEXT PRIMARY KEY, v);")
+    V, T, I, F, L, rid = {}, array("I"), array("I"), array("f"), array("I"), 0
+    for r, (lk, title, al, z) in enumerate(A[:TOP]):
+        op, tx = json.loads(zlib.decompress(z)); wt = kb.tok(kb.plain(title)); wa = kb.tok(kb.plain(" ; ".join(al)))
+        for i, c in enumerate(chunks(op, tx, 8 if r < 8000 else 4 if r < 25000 else 2 if r < 60000 else 0)):
+            rid += 1; con.execute("INSERT INTO doc VALUES(?,?,?,?,?)", (rid, title, i, lk, zlib.compress(c.encode(), 9)))
+            w = kb.tok(kb.plain(c)); g = {}
+            for ws, x in ((wt, 5.), (wa if i == 0 else [], 2.), (w, 1.)):
+                for q in ws: g[q] = g.get(q, 0) + x
+                for a, b in zip(ws, ws[1:]):
+                    if a in kb.STOP0 and b in kb.STOP0: continue
+                    g[a + " " + b] = g.get(a + " " + b, 0) + x
+            L.append(len(w) + 1)
+            for q, x in g.items(): T.append(V.setdefault(q, len(V))); I.append(rid); F.append(x)
+    n = rid; print(f"{n} đoạn, {len(V)} từ/cặp từ, {len(T)} mục ({time.time()-t0:.0f}s)", flush=True); del A
+    T, I, F, L = (np.frombuffer(x, d) for x, d in ((T, np.uint32), (I, np.uint32), (F, np.float32), (L, np.uint32)))
+    ln = L[I - 1] / L.mean(); S = np.clip(F * 2.2 / (F + 1.2 * (.4 + .6 * ln)) * 115, 1, 255).astype(np.uint8)
+    o = np.lexsort((I, T)); T, I, S = T[o], I[o], S[o]; edge = np.r_[np.flatnonzero(np.r_[True, T[1:] != T[:-1]]), len(T)]; names = [None] * len(V)
+    for q, i in V.items(): names[i] = q
+    def rows():
+        for a, b in zip(edge[:-1], edge[1:]):
+            q, df = names[T[a]], int(b - a)
+            if df < (4 if " " in q else 1) and not local: continue
+            ii, ss = I[a:b], S[a:b]
+            if df > 15000: m = np.sort(np.argsort(-ss.astype(int), kind="stable")[:15000]); ii, ss = ii[m], ss[m]
+            yield q, df, pack(ii.tolist(), ss.tolist())
+    con.executemany("INSERT INTO term VALUES(?,?,?)", rows()); con.execute("INSERT INTO meta VALUES('n',?)", (n,)); con.execute("INSERT INTO meta VALUES('nguon',?)", ("Wikipedia tiếng Việt, CC BY-SA 4.0, " + time.strftime("%Y-%m-%d"),))
+    con.commit(); con.execute("VACUUM"); con.close(); os.replace(part, OUT); print(f"XONG: {OUT} ({os.path.getsize(OUT)/1e6:.0f} MB, {time.time()-t0:.0f}s)")
 if __name__ == "__main__": main(sys.argv[1:])

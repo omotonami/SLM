@@ -1,0 +1,27 @@
+name: kho-kien-thuc
+on:
+  push: {paths: ['stage3/kb.py', 'stage3/build_kb.py', 'stage3/eval_kb.py', '.github/workflows/kho.yml']}
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  kho:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - run: df -h / | tail -1; pip install -q numpy
+      - name: tao
+        run: cd stage3 && python3 -u build_kb.py && ls -la *.db
+      - name: cham
+        run: |
+          curl -sSfL https://github.com/ggml-org/llama.cpp/releases/download/b12110/llama-b12110-bin-ubuntu-x64.tar.gz | tar xz
+          curl -sSfL -o m.gguf https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf
+          LD_LIBRARY_PATH=llama-b12110 ./llama-b12110/llama-server -m m.gguf -c 4096 -np 1 --port 8090 --cache-ram 0 > srv.log 2>&1 &
+          for i in $(seq 60); do curl -s 127.0.0.1:8090/health | grep -q ok && break; sleep 2; done
+          cd stage3 && python3 -u eval_kb.py --kb --chi-tiet
+      - name: phat hanh
+        run: |
+          cd stage3 && sha256sum kho_kien_thuc.db && stat -c %s kho_kien_thuc.db
+          gh release view kho >/dev/null 2>&1 || gh release create kho --title "Kho kiến thức offline" --notes "Trích từ Wikipedia tiếng Việt, giấy phép CC BY-SA 4.0. Tạo bằng stage3/build_kb.py."
+          gh release upload kho kho_kien_thuc.db --clobber

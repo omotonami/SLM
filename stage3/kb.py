@@ -1,4 +1,4 @@
-"""Kho kiến thức offline (SQLite FTS5) + trả lời dựa trên tài liệu. File kho: kho_kien_thuc.db (tạo bằng build_kb.py)."""
+"""Kho kiến thức offline (SQLite, chỉ mục tự làm, chạy được cả trên Android) + trả lời dựa trên tài liệu. File kho: kho_kien_thuc.db (tạo bằng build_kb.py)."""
 import math, os, re, sqlite3, unicodedata, zlib
 import vn_time, slm_core
 DB = os.environ.get("SLM_KB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "kho_kien_thuc.db"))
@@ -18,24 +18,52 @@ NOT = r"mình|tao|tui|tôi|bạn|em |anh ấy|dịch|viết (?:cho|giúp|một|h
 def is_fact(text):
     return len(text) < 110 and bool(slm_core._rx(rf"(?:{FACT})", text).search(text)) and not slm_core._rx(rf"(?<!\w)(?:{NOT})", text).search(text)
 
-def search(q, con, k=3):
-    kw = [w for w in tok(q) if w not in STOP] or tok(q)
-    nod = plain(q) == q.lower(); f = plain if nod else str.lower
-    m = " OR ".join('"%s"' % w for w in dict.fromkeys(tok(plain(" ".join(kw)))))
-    if not m: return []
-    rows = con.execute("SELECT f.rowid, bm25(fts, 6.0, 1.0) b FROM fts f WHERE fts MATCH ? ORDER BY b LIMIT 120", (m,)).fetchall()
-    big = {" ".join(x) for x in zip(kw, kw[1:])}; ks = set(kw); out = []
-    for rid, b in rows:
+def terms(q):
+    """Từ khóa đã bỏ dấu + cặp từ liền nhau (cặp từ giúp phân biệt "thủ đô" với "thu", "đo")."""
+    w = tok(plain(q)); kw = [x for x in w if x not in STOP0] or w
+    return list(dict.fromkeys(kw + [f"{a} {b}" for a, b in zip(w, w[1:]) if not (a in STOP0 and b in STOP0)]))[:24]
+STOP0 = {plain(x) for x in STOP}
+def unpack(p):
+    d = i = 0
+    while i < len(p):
+        n = s = 0
+        while True:
+            c = p[i]; i += 1; n |= (c & 127) << s; s += 7
+            if c < 128: break
+        d += n; yield d, p[i]; i += 1
+def candidates(q, con, k=120):
+    N = con.execute("SELECT v FROM meta WHERE k='n'").fetchone()[0]; sc = {}
+    for t in terms(q):
+        r = con.execute("SELECT df, p FROM term WHERE t=?", (t,)).fetchone()
+        if not r: continue
+        idf = math.log(1 + N / r[0])
+        for d, v in unpack(r[1]): sc[d] = sc.get(d, 0) + idf * v
+    return sorted(sc, key=lambda d: (-sc[d], d))[:k]
+def snip(text, ks, f, n):
+    """Cắt đoạn n ký tự chứa nhiều từ khóa nhất, theo ranh giới câu."""
+    S = re.split(r"(?<=[.!?;]) ", text); best = (-1, 0, 0)
+    if len(text) <= n: return text
+    for i in range(len(S)):
+        L, j = 0, i
+        while j < len(S) and (L + len(S[j]) <= n or j == i): L += len(S[j]) + 1; j += 1
+        ws = set(tok(f(" ".join(S[i:j])))); c = sum(w in ws for w in ks)
+        if c > best[0]: best = (c, i, j)
+    return " ".join(S[best[1]:best[2]])[:n]
+def search(q, con, k=3, n=700):
+    q = norm(q); kw = [w for w in tok(q) if w not in STOP] or tok(q)
+    nod = plain(q) == q; f = plain if nod else norm
+    big = list(dict.fromkeys(" ".join(x) for x in zip(kw, kw[1:]))); ks = list(dict.fromkeys(kw)); out = []
+    for rid in candidates(q, con):
         title, part, links, z = con.execute("SELECT title, part, links, body FROM doc WHERE id=?", (rid,)).fetchone()
-        body = zlib.decompress(z).decode(); T = f(title); words = tok(f(title + " " + body)); ws = set(words); flat = " ".join(words)
-        tw = [w for w in tok(re.sub(r"\(.*?\)", "", T)) if w not in STOP]
-        s = 2 * sum(w in ws for w in ks) / len(ks) + 1.5 * (sum(g in flat for g in big) / len(big) if big else 0)
+        body = zlib.decompress(z).decode(); words = tok(f(title + " " + body)); ws = set(words); flat = " " + " ".join(words) + " "
+        tw = [w for w in tok(re.sub(r"\(.*?\)", "", f(title))) if w not in STOP]
+        s = 2 * sum(w in ws for w in ks) / max(1, len(ks)) + (1.5 * sum(" " + g + " " in flat for g in big) / len(big) if big else 0)
         if tw: s += 1.6 * sum(w in ks for w in tw) / len(tw) * min(1, len(tw) / max(1, len(ks)) + .4)
-        out.append((s + .12 * math.log1p(links) + (.25 if part == 0 else 0), title, body))
-    out.sort(key=lambda x: -x[0]); res, seen = [], {}
-    for s, t, b in out:
+        out.append((s + .12 * math.log1p(links) + (.25 if part == 0 else 0), title, body, rid))
+    out.sort(key=lambda x: (-round(x[0], 6), x[3])); res, seen = [], {}
+    for s, t, b, _ in out:
         if seen.get(t, 0) >= 2: continue
-        seen[t] = seen.get(t, 0) + 1; res.append({"score": round(s, 2), "title": t, "text": b})
+        seen[t] = seen.get(t, 0) + 1; res.append({"score": round(s, 2), "title": t, "text": snip(b, ks, f, n)})
         if len(res) == k: break
     return res
 
@@ -44,7 +72,7 @@ def answer(q, docs, slot=None):
     """-> (câu trả lời, [tên bài]) hoặc (None, []) nếu tài liệu không có đáp án."""
     docs = [d for d in docs if d["score"] >= 1.8]            # không khớp đủ thì đừng đưa cho model
     if not docs: return None, []
-    ctx = "\n\n".join(f"[{i}] {d['title']}\n{d['text'][:1100]}" for i, d in enumerate(docs, 1))
+    ctx = "\n\n".join(f"[{i}] {d['title']}\n{d['text']}" for i, d in enumerate(docs, 1))
     o = slm_core.complete([{"role": "system", "content": SYS}, {"role": "user", "content": f"Tài liệu:\n{ctx}\n\nCâu hỏi: {q}"}], max_tokens=160, slot=slot)
     if not o or re.search(r"không có|không (?:chứa|đề cập|cung cấp|nêu|tìm thấy)|tài liệu", o, re.I): return None, []
     o = re.sub(r"\s*\[\d\]|\*\*", "", o).strip()
