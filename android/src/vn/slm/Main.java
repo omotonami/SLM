@@ -8,7 +8,7 @@ public class Main extends Activity {
   static final String URL_ = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf";
   static final String SHA = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"; static final long SIZE = 1280835840L; static final int PORT = 18090;
   static final String KB_URL = "https://github.com/omotonami/SLM/releases/download/kho-@KBTAG@/kho_kien_thuc.db", KB_SHA = "@KBSHA@"; static final long KB_SIZE = @KBSIZE@L;
-  static final Set<String> HOSTS = new HashSet<String>(Arrays.asList("vi.wikipedia.org", "news.google.com", "vnexpress.net", "tuoitre.vn", "api.open-meteo.com", "geocoding-api.open-meteo.com"));
+  static final Set<String> HOSTS = new HashSet<String>(Arrays.asList("vi.wikipedia.org", "news.google.com", "vnexpress.net", "tuoitre.vn", "api.open-meteo.com", "geocoding-api.open-meteo.com", "overpass-api.de", "overpass.private.coffee", "tiki.vn"));
   SQLiteDatabase kb;
   WebView web; File dir, model; volatile java.lang.Process proc; volatile boolean busy; final ExecutorService io = Executors.newCachedThreadPool(); final Object lock = new Object();
 
@@ -70,7 +70,7 @@ public class Main extends Activity {
   final Map<Integer, Callable<Void>> asks = new ConcurrentHashMap<Integer, Callable<Void>>(); int askSeq = 100;
   /** Xin quyền đúng lúc cần, rồi chạy tiếp ở luồng nền; bị từ chối thì báo lỗi cho giao diện. */
   void with(final String perm, final int id, final Callable<Void> job) { if (checkSelfPermission(perm) == 0) { bg(id, job); return; }
-    runOnUiThread(new Runnable() { public void run() { final int c = askSeq++; asks.put(c, new Callable<Void>() { public Void call() { if (checkSelfPermission(perm) == 0) bg(id, job); else js("onLlm", id, false, "chưa được cấp quyền"); return null; } }); requestPermissions(new String[]{perm}, c); } }); }
+    runOnUiThread(new Runnable() { public void run() { final int c = askSeq++; asks.put(c, new Callable<Void>() { public Void call() { if (checkSelfPermission(perm) == 0) bg(id, job); else js("onLlm", id, false, "chưa được cấp quyền"); return null; } }); requestPermissions(perm.endsWith("COARSE_LOCATION") ? new String[]{perm, "android.permission.ACCESS_FINE_LOCATION"} : new String[]{perm}, c); } }); }
   void bg(final int id, final Callable<Void> job) { io.execute(new Runnable() { public void run() { try { job.call(); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
   @Override public void onRequestPermissionsResult(int c, String[] p, int[] g) { Callable<Void> j = asks.remove(c); if (j != null) try { j.call(); } catch (Exception e) { /* đã báo */ } }
   void place(int id) throws Exception {
@@ -81,8 +81,8 @@ public class Main extends Activity {
       try { for (String pr : lm.getProviders(true)) if (!"passive".equals(pr)) try { lm.requestLocationUpdates(pr, 0, 0, li, Looper.getMainLooper()); } catch (SecurityException e) { /* bỏ qua */ }
         android.location.Location l = q.poll(10, TimeUnit.SECONDS); if (l != null) best = l; } finally { lm.removeUpdates(li); } }
     if (best == null) throw new IOException("chưa lấy được vị trí"); String n = "";
-    try { List<android.location.Address> L = new android.location.Geocoder(this, new Locale("vi", "VN")).getFromLocation(best.getLatitude(), best.getLongitude(), 1); if (L != null && !L.isEmpty()) { android.location.Address d = L.get(0); n = d.getLocality() != null ? d.getLocality() : d.getAdminArea() != null ? d.getAdminArea() : ""; } } catch (Exception e) { /* không có tên thì vẫn có tọa độ */ }
-    js("onLlm", id, true, new JSONObject().put("lat", Math.round(best.getLatitude() * 100) / 100.0).put("lon", Math.round(best.getLongitude() * 100) / 100.0).put("name", n).toString()); }
+    try { List<android.location.Address> L = new android.location.Geocoder(this, new Locale("vi", "VN")).getFromLocation(best.getLatitude(), best.getLongitude(), 1); if (L != null && !L.isEmpty()) { android.location.Address d = L.get(0); n = d.getAdminArea() != null ? d.getAdminArea() : d.getLocality() != null ? d.getLocality() : ""; } } catch (Exception e) { /* không có tên thì vẫn có tọa độ */ }
+    js("onLlm", id, true, new JSONObject().put("lat", Math.round(best.getLatitude() * 1000) / 1000.0).put("lon", Math.round(best.getLongitude() * 1000) / 1000.0).put("name", n).toString()); }
   void go(final Intent i) { runOnUiThread(new Runnable() { public void run() { try { startActivity(i); } catch (Exception e) { js("onToast", "Máy không có app phù hợp."); } } }); }
   @Override protected void onActivityResult(int q, int r, final Intent d) {
     if (q != 7 || r != RESULT_OK || d == null || d.getData() == null) return; final Uri u = d.getData();
@@ -109,7 +109,7 @@ public class Main extends Activity {
 
   class Api {
     @JavascriptInterface public boolean hasModel() { return model.exists() && model.length() == SIZE; }
-    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.10"; }
+    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.11"; }
     @JavascriptInterface public boolean ok64() { return Build.SUPPORTED_64_BIT_ABIS.length > 0; }
     @JavascriptInterface public boolean hasKb() { return kbReady(); }
     @JavascriptInterface public void find(final int id, final String terms) { io.execute(new Runnable() { public void run() { try { js("onLlm", id, true, Main.find(kb(), terms, 120)); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
@@ -123,7 +123,7 @@ public class Main extends Activity {
     /** Chỉ gọi được các nguồn mở đã liệt kê; chỉ chạy khi người dùng bật "Tìm trên mạng". */
     @JavascriptInterface public void get(final int id, final String url) { io.execute(new Runnable() { public void run() { HttpURLConnection c = null; try {
       URL u = new URL(url); if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost()) || "off".equals(pref("net"))) throw new IOException("Không được phép");
-      c = (HttpURLConnection) u.openConnection(); c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setRequestProperty("User-Agent", "SLM-Viet/0.10 (https://github.com/omotonami/SLM)");
+      c = (HttpURLConnection) u.openConnection(); c.setConnectTimeout(6000); c.setReadTimeout(16000); c.setRequestProperty("User-Agent", "SLM-Viet/0.11 (https://github.com/omotonami/SLM)");
       int code = c.getResponseCode(); if (code != 200) throw new IOException("Mã " + code); js("onLlm", id, true, read(c.getInputStream())); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } finally { if (c != null) c.disconnect(); } } }); }
     /** Tìm web qua Tavily bằng khóa người dùng tự nhập trong Cài đặt. Chỉ gửi câu tìm kiếm. */
     @JavascriptInterface public void search(final int id, final String q) { io.execute(new Runnable() { public void run() { HttpURLConnection c = null; try {

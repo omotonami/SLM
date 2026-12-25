@@ -25,7 +25,7 @@ button{font:inherit;border-radius:10px;border:1px solid var(--line);background:v
 <label class="row"><span>Khóa tìm kiếm Tavily<small id="tvs"></small></span><input type="text" id="tv" autocomplete="off" placeholder="tvly-…"></label>
 <div class="row"><span>Kho Wikipedia trong máy<small id="kbs"></small></span><button id="kbb"></button></div><p id="kbp" class="t" aria-live="polite"></p>
 <p class="t" id="ver"></p></div></section>
-<script src="data.js"></script><script src="core.js"></script><script src="web.js"></script><script src="act.js"></script>
+<script src="data.js"></script><script src="core.js"></script><script src="web.js"></script><script src="act.js"></script><script src="life.js"></script>
 <script>
 const $=x=>document.getElementById(x),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},log=$('log');
 let N=[];try{N=JSON.parse(A.load())}catch(e){}// Có giờ mà không nói ngày: hôm nay, hoặc ngày mai nếu giờ đó đã qua
@@ -51,7 +51,26 @@ function onToast(t){add(t,'err')}
 const netOn=()=>A.pref('net')!='off',get1=u=>new Promise((r,j)=>{wait[++seq]=[r,j];A.get(seq,u)}),get=u=>get1(u).catch(()=>new Promise(z=>setTimeout(z,700)).then(()=>get1(u)));
 function btn(m,t,f){const b=el('button','',t);b.onclick=()=>f(b);m.append(b);return b}
 const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com/search?q='+encodeURIComponent(q)));
-function shop(t){const s=Web.shop(t);if(!s)return add('Bạn muốn mua gì? Nhắn ví dụ "tìm mua tai nghe dưới 500k".');const m=add(s.q[0].toUpperCase()+s.q.slice(1)+(s.max?'\nTối đa '+s.vnd:''),'','Tìm chỗ mua, bấm để xem giá thật');for(const[n,u]of s.links)btn(m,n,()=>A.open(u));return m}
+const link=(m,t,sub,u)=>{const b=btn(m,'',()=>A.open(u));b.className='ln';b.append(el('b','',t),el('small','',sub));return b};
+async function spot(name){if(name)return Life.where(name,get).catch(()=>null);if(!here)await locate();return here&&here.lat!=null?here:A.pref('place')?Life.where(A.pref('place'),get).catch(()=>null):null}
+// Quán quanh đây: tên, món, khoảng cách từ OpenStreetMap. Nguồn này không có điểm đánh giá nên nói thẳng.
+async function food(t,q){const w0=add('Đang tìm quán…');try{const at=await spot(q.at);if(!at){waitFood=t;return add('Bạn đang ở đâu? Nhắn tên nơi đó, hoặc bật vị trí cho app, mình tìm quán quanh đó.')}
+const w=await Life.today(at,get).catch(()=>null),L=await Life.places(q,at,w,new Date(),get);
+const head=(w?Life.sky(w,at)+'. ':'')+(q.dish||q.cafe?'':(w&&(w.now<=22||w.rain>=50)?'Hợp món nóng. ':'')+'Món nên thử: '+Life.dishes(at,w).join(', ')+'.');
+if(!L.length){const m=add((head?head+'\n':'')+'Chưa có quán '+(q.dish||'')+' nào trong dữ liệu quanh đây.','');btn(m,'Tìm trên Bản đồ',()=>A.open(Web.map((q.dish||'quán ăn ngon')+' '+(at.wide?at.name:'gần đây'))));return m}
+const m=add((head?head+'\n':'')+(at.wide?'Quán ở '+at.name+':':'Quán gần bạn:'),'','Quán lấy từ OpenStreetMap');for(const x of L)link(m,x.name,[x.dish,x.far,x.addr,x.open&&'mở '+x.open].filter(Boolean).join(' · '),x.url);
+m.append(el('div','t','Nguồn này không có điểm đánh giá. Bấm vào quán để xem đánh giá và giờ mở cửa trên Google Maps.'));last=null;hist.push([t,'Gợi ý quán: '+L.map(x=>x.name).join(', ')]);hist=hist.slice(-3);
+if(tav())await research('Quán '+(q.dish||'ăn')+' ngon được khen ở '+(at.name||'đây'),'quán '+(q.dish||'ăn')+' ngon '+(at.name||''));return m}finally{w0.remove()}}
+let waitFood=null;
+async function shop(t){const s=Web.shop(t);if(!s)return add('Bạn muốn mua gì? Nhắn ví dụ "tìm mua tai nghe dưới 500k".');s.q=Life.strip1(s.q);const w0=add('Đang tìm hàng…');try{let w=null,at=null,kinds=null;const sex=(s.q.match(/ (nam|nữ|trẻ em|bé trai|bé gái)$/iu)||[''])[0],base=s.q.slice(0,s.q.length-sex.length);
+if(Life.cloth(s.q)&&netOn()&&A.online()){at=await spot('');w=at&&await Life.today(at,get).catch(()=>null);kinds=w&&Life.wear(base,w)}
+const Q=(kinds||[base]).map(k=>k+sex),G=netOn()&&A.online()?await Promise.all(Q.map(k=>Life.goods(k,s.max,get,kinds?2:5).catch(()=>[]))):[],any=G.some(g=>g.length);
+const m=add((w?Life.sky(w,at)+': '+Life.why(w)+'.\n':'')+(kinds?'Nên mua: '+Q.join(', ')+'.':s.q[0].toUpperCase()+s.q.slice(1))+(s.max?'\nTối đa '+s.vnd:''),'',any?'Hàng và giá lấy từ Tiki':'Tìm chỗ mua, bấm để xem giá thật');
+const seen=new Set();G.forEach((g,i)=>g.forEach(x=>{if(seen.has(x.url))return;seen.add(x.url);link(m,x.name,[x.vnd,x.star?x.star+' sao':'',x.sold?'đã bán '+x.sold.toLocaleString('vi-VN'):'',kinds?Q[i]:''].filter(Boolean).join(' · '),x.url)}));
+if(kinds&&!any)for(const k of Q)btn(m,k[0].toUpperCase()+k.slice(1)+' trên Shopee',()=>A.open('https://shopee.vn/search?keyword='+encodeURIComponent(k)));
+else for(const[n,u]of Web.shop('mua '+Q[0]+(s.max?' dưới '+s.max/1000+'k':'')).links)btn(m,any?'Xem thêm trên '+n:n,()=>A.open(u));
+if(kinds&&!sex)for(const x of['nam','nữ'])btn(m,'Chỉ xem đồ '+x,()=>shop('mua '+base+' '+x+(s.max?' dưới '+s.max/1000+'k':'')));
+hist.push([t,'Gợi ý mua: '+Q.join(', ')]);hist=hist.slice(-3);return m}finally{w0.remove()}}
 const call=(f,...a)=>new Promise((r,j)=>{wait[++seq]=[r,j];A[f](seq,...a)}),TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'?';
 let here=null;const locate=()=>call('locate').then(x=>{here=JSON.parse(x)}).catch(()=>{});
 // SLM chuẩn hóa câu cho công cụ, hai bước: (1) thêm dấu, ngữ pháp GBNF chỉ cho đổi dấu chứ không đổi được chữ; (2) câu nói tắt thì viết lại cho đủ chủ đề.
@@ -96,7 +115,7 @@ async function learn(t){{const q=Web.learn(t),m=await research(q+' là gì, có 
 async function web(k,t,now){if(k=='learn')return learn(t);const q=Web.clean(t);if(!netOn())return add('Bạn đang tắt tìm trên mạng. Bật lại trong Cài đặt.');if(!A.online())return add('Đang không có mạng nên chưa tra được.');
 try{if(k=='weather'){const r=await Web.weather(t,A.pref('place'),now,get,here);if(r.need){waitPlace=t;return add('Bạn ở đâu? Nhắn tên nơi đó, ví dụ "Đà Nẵng", mình sẽ nhớ cho lần sau.')};if(r.place&&!here&&!A.pref('place'))A.setPref('place',r.place);return add(r.text,'',r.src)}
 if(k=='web'){{const m=await research(q,q);if(m)return m}const a=Core.isFact(q)&&await online(q);return a?google(show(a),q):google(add('Không tìm được nguồn nào cho câu này.'),q)}
-if(k=='shop'){const s=Web.shop(t);if(s&&tav())await research('Nên mua '+s.q+(s.max?' dưới '+s.vnd:'')+' loại nào, giá bao nhiêu',s.q+' giá'+(s.max?' dưới '+s.vnd:'')+' nên mua');return shop(t)}if(k=='map'){const m=add(q[0].toUpperCase()+q.slice(1),'','Tìm trên bản đồ');btn(m,'Mở Bản đồ',()=>A.open(Web.map(t)));return m}
+if(k=='shop'){const s=Web.shop(t);if(s&&tav())await research('Nên mua '+Life.strip1(s.q)+(s.max?' dưới '+s.vnd:'')+' loại nào, giá bao nhiêu',s.q+' giá'+(s.max?' dưới '+s.vnd:'')+' nên mua');return shop(t)}if(k=='map'){const m=add(q[0].toUpperCase()+q.slice(1),'','Tìm trên bản đồ');btn(m,'Mở Bản đồ',()=>A.open(Web.map(t)));return m}
 if(k=='news'){const D=await Web.digest(t,now,get);if(D.length){const m=add('','','Điểm tin, bấm để đọc cả bài');for(const n of D){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.append(el('b','',n.title),el('span','sum',n.sum),el('small','',n.source+', '+n.ago))}return m}}
 const L=await Web.news(t,now,get);if(!L.length)return google(add('Không có tin nào khớp.'),q);const m=add('','','Tin trên mạng, bấm để đọc');for(const n of L){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.textContent=n.title;b.append(el('small','',n.source+', '+n.ago))}google(m,q)}
 catch(e){google(add('Không lấy được từ mạng ('+e.message+').','err'),q)}}
@@ -117,6 +136,7 @@ async function quick(t){const now=new Date();{const k=Web.clock(t,now);if(k){las
 {const k=Web.calc(t);if(k){last=null;return add(k,'','Máy tính')}}
 {const a=Act.parse(t,now);if(a){waitPlace=null;return act(a)}}
 if(Web.req(t)){waitPlace=null;return doit(t,false)}
+{const wf=waitFood;waitFood=null;if(wf&&t.split(' ').length<=5&&!Web.kind(t)){const q=Life.eat(wf);if(q){q.at=t;await food(wf,q);return null}}const q=Life.eat(t);if(q&&netOn()&&A.online()){waitPlace=null;try{await food(t,q)}catch(e){const m=add('Chưa lấy được danh sách quán ('+e.message+').','err');btn(m,'Tìm trên Bản đồ',()=>A.open(Web.map(t)))}return null}}
 const c={last,place:waitPlace},p=Web.plan(t,c);waitPlace=null;
 if(p){if(p.k=='none')return add('Bạn muốn tra câu gì? Nhắn cả câu giúp mình.');last=p.q;if(p.k=='btn')return google(add('Câu này có chuyện riêng của bạn nên mình không tự gửi lên mạng. Bấm nút nếu vẫn muốn tìm.'),p.q);await web(p.k,p.q,now);return null}
 return undefined}
