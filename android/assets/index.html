@@ -21,7 +21,10 @@ button{font:inherit;border-radius:10px;border:1px solid var(--line);background:v
 <script src="data.js"></script><script src="core.js"></script>
 <script>
 const $=x=>document.getElementById(x),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},log=$('log');
-let N=[];try{N=JSON.parse(A.load())}catch(e){}let hist=[],seq=0;const wait={};
+let N=[];try{N=JSON.parse(A.load())}catch(e){}// Có giờ mà không nói ngày: hôm nay, hoặc ngày mai nếu giờ đó đã qua
+function fill(n,at){if(n.time&&!n.date&&!n.date_text){const[h,m]=n.time.split(':').map(Number),d=new Date(at.getFullYear(),at.getMonth(),at.getDate(),h,m);if(d<=at)d.setDate(d.getDate()+1);n.date=Core.iso(d)}return n}
+if(N.some(n=>n.time&&!n.date&&!n.date_text)){N.forEach(n=>fill(n,new Date(n.created)));A.save(JSON.stringify(N))}
+let hist=[],seq=0;const wait={};
 function onLlm(id,ok,s){const w=wait[id];delete wait[id];if(w)ok?w[0](s):w[1](Error(s))}
 const llm=(messages,max,temp)=>new Promise((r,j)=>{wait[++seq]=[r,j];A.llm(seq,JSON.stringify({messages,max_tokens:max||220,temperature:temp||0,cache_prompt:true,chat_template_kwargs:{enable_thinking:false}}))}).then(s=>{const m=JSON.parse(s).choices[0].message;return((m.content||'')+(m.tool_calls||[]).map(t=>'<tool_call>'+JSON.stringify(t.function)).join('')).trim()});
 function add(t,c,h){const d=el('div','m '+(c||''));if(h)d.append(el('div','t',h));d.append(document.createTextNode(t));log.append(d);log.scrollTop=1e9;return d}
@@ -35,7 +38,9 @@ $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 async function expert(t,btn){btn.disabled=true;const w=add('Đang viết…');try{const o=await llm([{role:'system',content:'Trả lời bằng tiếng Việt, ngắn gọn, có cấu trúc. Nói rõ chỗ không chắc chắn. Không bịa số liệu hay điều luật.'},{role:'user',content:t}],600,.3);w.remove();add(o.replace(/\*\*/g,''),'','Model nhỏ trả lời, dễ sai. Đừng dựa vào cho việc luật, thuế, y tế.')}catch(e){w.remove();add('Lỗi: '+e.message,'err')}btn.disabled=false}
 async function send(t){const now=new Date(),o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
-if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso(now)+'T'+now.toTimeString().slice(0,8),done:false,type:r.type,title:r.title,time:r.time,date_text:r.date_text,date:r.date,raw:r.raw};N.push(n);keep();const m=add(n.title+(when(n)?'\n'+when(n):''),'','Đã lưu ghi chú');
+if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso(now)+'T'+now.toTimeString().slice(0,8),done:false,type:r.type,title:r.title,time:r.time,date_text:r.date_text,date:r.date,raw:r.raw};fill(n,now);N.push(n);keep();const m=add(n.title+(when(n)?'\n'+when(n):''),'','Đã lưu ghi chú');
+if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.split(':').map(Number),at=new Date(y,mo-1,d,h,p);if(at>now){const ok=A.askNotify();m.append(el('div','t',(n.type!='reminder'&&at-now>9e5?'Sẽ báo trước 15 phút':'Sẽ báo lúc '+n.time)+(ok?'':'. Nhớ bấm cho phép thông báo.')))}}
+
 if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
 else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn')}
 else if(r.route=='expert'){const m=add('Câu này khó, cần model lớn. Bản trên điện thoại chưa nối model lớn.');const b=el('button','','Vẫn thử trả lời');b.onclick=()=>expert(t,b);m.append(b)}

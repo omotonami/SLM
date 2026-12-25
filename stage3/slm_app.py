@@ -79,6 +79,8 @@ def handle(text):
             if a: r = {"route": "chat", "answer": a, "sources": src}
             elif r["route"] == "chat": r["unsourced"] = True
         if r["route"] == "note":
+            if r["time"] and not r["date"] and not r["date_text"]:      # có giờ mà không nói ngày: hôm nay, hoặc mai nếu đã qua
+                h, m = map(int, r["time"].split(":")); r["date"] = str(today + datetime.timedelta((h, m) <= (datetime.datetime.now().hour, datetime.datetime.now().minute)))
             n = {"id": max([x["id"] for x in notes], default=0) + 1, "created": datetime.datetime.now().isoformat(timespec="seconds"), "done": False,
                  **{k: r[k] for k in ("type", "title", "time", "date_text", "date", "raw")}}
             notes.append(n); save(notes); r["note"] = n

@@ -13,6 +13,7 @@ public class Main extends Activity {
     super.onCreate(b); dir = getExternalFilesDir(null) != null ? getExternalFilesDir(null) : getFilesDir(); model = new File(dir, "model.gguf");
     web = new WebView(this); web.getSettings().setJavaScriptEnabled(true); web.addJavascriptInterface(new Api(), "A");
     web.setWebViewClient(new WebViewClient() { @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; } });
+    Alarms.channel(this); Alarms.sync(this); getWindow().setStatusBarColor(0xFFFFFFFF); web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
     setContentView(web); web.loadUrl("file:///android_asset/index.html");
   }
   @Override public void onDestroy() { if (proc != null) proc.destroy(); io.shutdownNow(); web.destroy(); super.onDestroy(); }
@@ -72,7 +73,7 @@ public class Main extends Activity {
 
   class Api {
     @JavascriptInterface public boolean hasModel() { return model.exists() && model.length() == SIZE; }
-    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.3"; }
+    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.4"; }
     @JavascriptInterface public boolean ok64() { return Build.SUPPORTED_64_BIT_ABIS.length > 0; }
     @JavascriptInterface public String ram() { ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo(); ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m); return String.format(Locale.US, "%.1f", m.totalMem / 1e9); }
     @JavascriptInterface public void getModel() { job(new Callable<Void>() { public Void call() throws Exception { download(); return null; } }); }
@@ -81,8 +82,10 @@ public class Main extends Activity {
       try { ensure(); HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + PORT + "/v1/chat/completions").openConnection(Proxy.NO_PROXY); c.setRequestMethod("POST"); c.setDoOutput(true); c.setReadTimeout(600000); c.setRequestProperty("Content-Type", "application/json");
         c.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8)); boolean ok = c.getResponseCode() == 200; js("onLlm", id, ok, read(ok ? c.getInputStream() : c.getErrorStream()));
       } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
+    /** Xin quyền thông báo đúng lúc cần (Android 13 trở lên). Trả về false nếu đang bị tắt. */
+    @JavascriptInterface public boolean askNotify() { if (Build.VERSION.SDK_INT < 33 || checkSelfPermission("android.permission.POST_NOTIFICATIONS") == 0) return true; runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 8); } }); return false; }
     @JavascriptInterface public String load() { try { return read(new FileInputStream(new File(getFilesDir(), "notes.json"))); } catch (IOException e) { return "[]"; } }
-    @JavascriptInterface public boolean save(String s) { try { File t = new File(getFilesDir(), "notes.tmp"); FileOutputStream o = new FileOutputStream(t); o.write(s.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); o.close(); return t.renameTo(new File(getFilesDir(), "notes.json")); } catch (IOException e) { return false; } }
+    @JavascriptInterface public boolean save(String s) { try { File t = new File(getFilesDir(), "notes.tmp"); FileOutputStream o = new FileOutputStream(t); o.write(s.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); o.close(); boolean ok = t.renameTo(new File(getFilesDir(), "notes.json")); Alarms.sync(Main.this); return ok; } catch (IOException e) { return false; } }
     @JavascriptInterface public boolean calendar(String title, double ms, boolean allDay) { try { startActivity(new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI).putExtra("title", title).putExtra("beginTime", (long) ms).putExtra("endTime", (long) ms + 3600000L).putExtra("allDay", allDay)); return true; } catch (Exception e) { return false; } }
   }
 }

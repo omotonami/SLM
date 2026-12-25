@@ -1,0 +1,13 @@
+#!/bin/bash
+# Ghi 3 ghi chú vào app, kiểm tra thông báo hiện đúng giờ
+set -x; adb root; sleep 4; adb wait-for-device; adb install -r SLM-Viet.apk || exit 1
+adb shell pm grant vn.slm android.permission.POST_NOTIFICATIONS 2>/dev/null
+adb shell am start -W -n vn.slm/.Main >/dev/null; sleep 6; adb shell am force-stop vn.slm
+F=/data/data/vn.slm/files; read D T < <(adb shell "date -d @\$((\$(date +%s)+130)) '+%Y-%m-%d %H:%M'" | tr -d '\r'); C=$(adb shell date +%Y-%m-%dT%H:%M:%S | tr -d '\r')
+echo '[{"id":1,"created":"'$C'","done":false,"type":"reminder","title":"DON CON","time":"'$T'","date_text":null,"date":null,"raw":"x"},{"id":2,"created":"'$C'","done":true,"type":"reminder","title":"DA XONG","time":"'$T'","date_text":"nay","date":"'$D'","raw":"x"},{"id":3,"created":"'$C'","done":false,"type":"event","title":"HOP MAI","time":"9:00","date_text":"x","date":"2099-01-02","raw":"x"}]' > n.json
+adb push n.json $F/notes.json; U=$(adb shell stat -c %u $F | tr -d '\r'); adb shell chown $U:$U $F/notes.json; adb shell restorecon $F/notes.json
+adb shell am start -W -n vn.slm/.Main >/dev/null; sleep 8; adb shell cat $F/notes.json; echo; adb shell input keyevent 3; adb shell am kill vn.slm
+adb shell dumpsys alarm | grep -A3 'nhac\.' | head -12; adb shell date; sleep 150; adb shell date
+adb shell dumpsys notification --noredact | grep -E 'pkg=vn.slm|android.title=|android.text=' | grep -A2 vn.slm | tee n.txt
+adb logcat -d | grep -E 'FATAL|AndroidRuntime.*vn.slm|E slm' | head
+grep -q 'DON CON' n.txt && ! grep -q 'DA XONG\|HOP MAI' n.txt && echo "NHẮC VIỆC: ĐẠT"

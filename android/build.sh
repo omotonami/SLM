@@ -8,7 +8,8 @@ cp $L/libllama-server-impl.so $L/libllama-common.so $L/libllama.so $L/libmtmd.so
 patchelf --page-size 16384 --set-rpath '$ORIGIN' $O/libslmserver.so; readelf -d $O/libslmserver.so | grep -i runpath
 # Thư viện rỗng cho máy 32-bit: để app cài được và tự báo lý do, thay vì "Ứng dụng chưa được cài đặt"
 mkdir -p "$W/o/lib/armeabi-v7a"; echo '.globl slm32; slm32: bx lr' | arm-linux-gnueabihf-as -o "$W/o/s.o" -; arm-linux-gnueabihf-ld -shared -o "$W/o/lib/armeabi-v7a/libslm32.so" "$W/o/s.o"
-javac -nowarn -source 8 -target 8 -encoding UTF-8 -bootclasspath $J -d "$W/o/c" src/vn/slm/*.java -Xlint:none
+mkdir -p "$W/o/g"; aapt package -f -m -J "$W/o/g" -M AndroidManifest.xml -S res -I $J
+javac -nowarn -source 8 -target 8 -encoding UTF-8 -bootclasspath $J -d "$W/o/c" src/vn/slm/*.java "$W/o/g/vn/slm/R.java" -Xlint:none
 dalvik-exchange --dex --min-sdk-version=26 --output="$W/o/classes.dex" "$W/o/c"
 aapt package -f -M AndroidManifest.xml -S res -A assets -I $J -F "$W/o/a.apk"; (cd "$W/o" && zip -q -r a.apk classes.dex lib)
 K=${KEY:-$W/slm.keystore}; [ -f "$K" ] || keytool -genkeypair -keystore "$K" -storepass slmviet -alias slm -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SLM Viet" 2>/dev/null
