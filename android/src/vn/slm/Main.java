@@ -7,7 +7,7 @@ import org.json.*; import android.database.Cursor; import android.database.sqlit
 public class Main extends Activity {
   static final String URL_ = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf";
   static final String SHA = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"; static final long SIZE = 1280835840L; static final int PORT = 18090;
-  static final String KB_URL = "https://github.com/omotonami/SLM/releases/download/kho/kho_kien_thuc.db", KB_SHA = "@KBSHA@"; static final long KB_SIZE = @KBSIZE@L;
+  static final String KB_URL = "https://github.com/omotonami/SLM/releases/download/kho-@KBTAG@/kho_kien_thuc.db", KB_SHA = "@KBSHA@"; static final long KB_SIZE = @KBSIZE@L;
   SQLiteDatabase kb;
   WebView web; File dir, model; volatile java.lang.Process proc; volatile boolean busy; final ExecutorService io = Executors.newCachedThreadPool(); final Object lock = new Object();
 
@@ -16,7 +16,9 @@ public class Main extends Activity {
     web = new WebView(this); web.getSettings().setJavaScriptEnabled(true); web.addJavascriptInterface(new Api(), "A");
     web.setWebViewClient(new WebViewClient() { @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; } });
     Alarms.channel(this); Alarms.sync(this); getWindow().setStatusBarColor(0xFFFFFFFF); web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-    setContentView(web); web.loadUrl("file:///android_asset/index.html");
+    setContentView(web); final String thu = getIntent().getStringExtra("thu_kho");   // chỉ để máy ảo tự kiểm tra: ghi kết quả tìm kho ra log
+    if (thu != null) io.execute(new Runnable() { public void run() { try { long t = System.currentTimeMillis(); JSONArray d = new JSONObject(find(kb(), thu, 120)).getJSONArray("docs"); android.util.Log.i("slm", "KHO " + d.length() + " doan, " + (System.currentTimeMillis() - t) + "ms, dau: " + d.getJSONObject(0).getString("title")); } catch (Exception e) { android.util.Log.e("slm", "KHO LOI", e); } } });
+    web.loadUrl("file:///android_asset/index.html");
   }
   @Override public void onDestroy() { if (proc != null) proc.destroy(); io.shutdownNow(); web.destroy(); super.onDestroy(); }
   void js(final String fn, final Object... a) {
@@ -54,13 +56,13 @@ public class Main extends Activity {
   File kbFile() { return new File(dir, "kho-" + KB_SHA.substring(0, 12) + ".db"); }
   boolean kbReady() { return kbFile().exists() && kbFile().length() == KB_SIZE; }
   synchronized SQLiteDatabase kb() { if (kb == null && kbReady()) kb = SQLiteDatabase.openDatabase(kbFile().getPath(), null, SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS); return kb; }
-  /** terms: mảng JSON từ khóa -> các đoạn ứng viên [{id,title,part,links,body}] */
+  /** terms: mảng JSON từ khóa -> {idf:{từ:trọng số}, docs:[{id,title,part,links,body}]} */
   static String find(SQLiteDatabase db, String terms, int k) throws Exception {
-    JSONArray t = new JSONArray(terms), out = new JSONArray(); Cursor c = db.rawQuery("SELECT v FROM meta WHERE k='n'", null); c.moveToFirst(); int n = c.getInt(0); c.close(); Rank r = new Rank(n);
-    for (int i = 0; i < t.length(); i++) { c = db.rawQuery("SELECT df, p FROM term WHERE t=?", new String[]{t.getString(i)}); if (c.moveToFirst()) r.add(c.getBlob(1), Math.log(1 + (double) n / c.getInt(0))); c.close(); }
+    JSONArray t = new JSONArray(terms), out = new JSONArray(); JSONObject idf = new JSONObject(); Cursor c = db.rawQuery("SELECT v FROM meta WHERE k='n'", null); c.moveToFirst(); int n = c.getInt(0); c.close(); Rank r = new Rank(n);
+    for (int i = 0; i < t.length(); i++) { c = db.rawQuery("SELECT df, p FROM term WHERE t=?", new String[]{t.getString(i)}); if (c.moveToFirst()) { double w = Math.log(1 + (double) n / c.getInt(0)); idf.put(t.getString(i), w); r.add(c.getBlob(1), w); } c.close(); }
     for (int id : r.top(k)) { c = db.rawQuery("SELECT title, part, links, body FROM doc WHERE id=" + id, null); if (c.moveToFirst()) {
       java.util.zip.InflaterInputStream z = new java.util.zip.InflaterInputStream(new ByteArrayInputStream(c.getBlob(3))); out.put(new JSONObject().put("id", id).put("title", c.getString(0)).put("part", c.getInt(1)).put("links", c.getInt(2)).put("body", read(z))); } c.close(); }
-    return out.toString();
+    return new JSONObject().put("idf", idf).put("docs", out).toString();
   }
   void job(final Callable<Void> c) { if (busy) return; busy = true; screenOn(true); io.execute(new Runnable() { public void run() { try { c.call(); } catch (Exception e) { js("onFile", String.valueOf(e.getMessage())); } finally { busy = false; screenOn(false); } } }); }
   @Override protected void onActivityResult(int q, int r, final Intent d) {
@@ -91,7 +93,7 @@ public class Main extends Activity {
     @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.5"; }
     @JavascriptInterface public boolean ok64() { return Build.SUPPORTED_64_BIT_ABIS.length > 0; }
     @JavascriptInterface public boolean hasKb() { return kbReady(); }
-    @JavascriptInterface public void find(final int id, final String terms) { io.execute(new Runnable() { public void run() { try { js("onLlm", id, true, Main.find(kb(), terms, 60)); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
+    @JavascriptInterface public void find(final int id, final String terms) { io.execute(new Runnable() { public void run() { try { js("onLlm", id, true, Main.find(kb(), terms, 120)); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
     @JavascriptInterface public String ram() { ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo(); ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m); return String.format(Locale.US, "%.1f", m.totalMem / 1e9); }
     @JavascriptInterface public void getModel() { job(new Callable<Void>() { public Void call() throws Exception { 
       if (!hasModel()) { File p = new File(dir, "model.part"); download(URL_, p, SIZE, "model (1/2)"); finish(p, model, SIZE, SHA, BAD); }

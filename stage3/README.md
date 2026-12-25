@@ -18,9 +18,11 @@ Chấm: `python3 run_eval_v2.py TEN --core --set eval_final.json --url http://12
 (ví dụ người phát minh bóng đèn, "cảm ơn" tiếng Nhật).
 
 ## Kho kiến thức offline
-Bấm đúp `tao_kho.command` (một lần, cần mạng): tải Wikipedia tiếng Việt (CC BY-SA 4.0), tạo `kho_kien_thuc.db`. Dở chừng thì bấm lại, sẽ tải tiếp.
-Câu hỏi kiến thức được trả lời theo kho và ghi tên bài nguồn; không có nguồn thì app ghi rõ "có thể sai".
+Bấm đúp `tao_kho.command` để tải kho tạo sẵn (245 MB, 260.000 bài Wikipedia tiếng Việt, CC BY-SA 4.0). GitHub tự tạo kho bằng `build_kb.py` và tự chấm (`.github/workflows/kho.yml`).
 
-Đo: `python3 eval_kb.py --kb` (50 câu). Không có kho: đúng 21, sai 8, chuyển model lớn 21.
-Với kho MẪU 22 đoạn tự viết: đúng 31/50, cả 17 câu có nguồn đều đúng (đo trước khi thêm luật kiểm tra tên riêng).
-Chưa đo với kho Wikipedia đầy đủ.
+| Hỏi kiến thức | Không có kho | Có kho |
+|---|---|---|
+| Bộ 1 (50 câu, dùng khi chỉnh) | 21 | 43 |
+| Bộ 2 (50 câu mới) | 21 | **42** |
+
+Câu có ghi nguồn vẫn sai khoảng 1/10 (bộ 2: 41/46 đúng).

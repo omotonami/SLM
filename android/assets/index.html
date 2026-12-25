@@ -37,7 +37,7 @@ const d=el('div','',n.title);d.append(el('small','',when(n)||'Không có ngày')
 function tab(k){$('chat').hidden=k!=1;$('notes').hidden=k!=2;$('t1').setAttribute('aria-selected',k==1);$('t2').setAttribute('aria-selected',k==2);if(k==2)draw()}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 async function expert(t,btn){btn.disabled=true;const w=add('Đang viết…');try{const o=await llm([{role:'system',content:'Trả lời bằng tiếng Việt, ngắn gọn, có cấu trúc. Nói rõ chỗ không chắc chắn. Không bịa số liệu hay điều luật.'},{role:'user',content:t}],600,.3);w.remove();add(o.replace(/\*\*/g,''),'','Model nhỏ trả lời, dễ sai. Đừng dựa vào cho việc luật, thuế, y tế.')}catch(e){w.remove();add('Lỗi: '+e.message,'err')}btn.disabled=false}
-async function know(t){if(!A.hasKb())return null;const d=Core.useful(Core.rank(t,await find(Core.terms(t)),3,600));if(!d.length)return null;return Core.check(t,d,await llm(Core.ask(t,d),160,0,1))}
+async function know(t){if(!A.hasKb())return null;const d=Core.useful(Core.rank(t,await find(Core.terms(t)),3,700));if(!d.length)return null;return Core.check(t,d,await llm(Core.ask(t,d),160,0,1))}
 async function send(t){const now=new Date();if(Core.isFact(t)&&!Core.full(t,N,now).length){const k=await know(t);if(k){add(k.answer,'','Theo Wikipedia: '+k.source);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
 const o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}

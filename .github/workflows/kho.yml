@@ -21,6 +21,9 @@ jobs:
       - run: cd stage3 && sha256sum kho_kien_thuc.db && stat -c %s kho_kien_thuc.db
       - if: steps.c.outputs.cache-hit != 'true'
         run: gh release upload kho stage3/kho_kien_thuc.db --clobber
+      - name: ban co dinh cho app
+        run: |
+          cd stage3; T=kho-$(sha256sum kho_kien_thuc.db | cut -c1-12); gh release view $T >/dev/null 2>&1 || gh release create $T kho_kien_thuc.db --title "Kho kiến thức $T" --notes "Trích từ Wikipedia tiếng Việt, giấy phép CC BY-SA 4.0. App tải đúng bản này, đừng xóa."
   cham:
     needs: tao
     runs-on: ubuntu-24.04

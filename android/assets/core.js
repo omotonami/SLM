@@ -50,15 +50,17 @@ function terms(q){const w=tok(plain(q)),k=w.filter(x=>!KS0.has(x)),kw=k.length?k
 function snip(t,ks,f,n){const L=[...t];if(L.length<=n)return t;const S=t.split(/(?<=[.!?;]) /),len=S.map(x=>[...x].length);let best=[-1,0,0];
  for(let i=0;i<S.length;i++){let l=0,j=i;while(j<S.length&&(l+len[j]<=n||j==i)){l+=len[j]+1;j++}const ws=new Set(tok(f(S.slice(i,j).join(' ')))),c=ks.filter(w=>ws.has(w)).length;if(c>best[0])best=[c,i,j]}
  return[...S.slice(best[1],best[2]).join(' ')].slice(0,n).join('')}
-function rank(q,docs,k,n){q=norm(q);let kw=tok(q).filter(w=>!KS.has(w));if(!kw.length)kw=tok(q);const f=plain(q)===q?plain:norm,big=uq(kw.slice(1).map((w,i)=>kw[i]+' '+w)),ks=uq(kw),K=new Set(ks),out=[];
- for(const d of docs){const words=tok(f(d.title+' '+d.body)),ws=new Set(words),flat=' '+words.join(' ')+' ',tw=tok(f(d.title).replace(/\(.*?\)/g,'')).filter(w=>!KS.has(w));
-  let s=2*ks.filter(w=>ws.has(w)).length/Math.max(1,ks.length)+(big.length?1.5*big.filter(g=>flat.includes(' '+g+' ')).length/big.length:0);
-  if(tw.length)s+=1.6*tw.filter(w=>K.has(w)).length/tw.length*Math.min(1,tw.length/Math.max(1,ks.length)+.4);out.push([Math.round((s+.12*Math.log1p(d.links)+(d.part==0?.25:0))*1e6)/1e6,d])}
+function run(q,flat){let b=0;for(let i=0;i<q.length;i++)while(i+b<q.length&&flat.includes(' '+q.slice(i,i+b+1).join(' ')+' '))b++;return b}
+function rank(q,R,k,n){q=norm(q);let kw=tok(q).filter(w=>!KS.has(w));if(!kw.length)kw=tok(q);const f=plain(q)===q?plain:norm,ks=uq(kw),iw={},m=Math.max(1,kw.length-1),out=[];let tot=0;for(const w of ks){iw[w]=R.idf[plain(w)]??12;tot+=iw[w]}const I=w=>Object.prototype.hasOwnProperty.call(iw,w);
+ for(const d of R.docs){const words=tok(f(d.title+' . '+d.body)),ws=new Set(words),flat=' '+words.join(' ')+' ',tw=tok(f(d.title).replace(/\(.*?\)/g,'')).filter(w=>!KS.has(w));
+  let s=3*ks.reduce((a,w)=>a+(ws.has(w)?iw[w]:0),0)/tot+1.5*Math.max(0,run(kw,flat)-1)/m+kw.slice(1).filter((w,i)=>flat.includes(' '+kw[i]+' '+w+' ')).length/m;
+  if(tw.length)s+=1.2*tw.filter(I).length/tw.length*Math.min(1,uq(tw).reduce((a,w)=>a+(I(w)?iw[w]:0),0)/tot+.3);out.push([Math.round((s+.06*Math.log1p(d.links)+(d.part==0?.25:0))*1e6)/1e6,d])}
  out.sort((a,b)=>b[0]-a[0]||a[1].id-b[1].id);const res=[],seen={};for(const[s,d]of out){if((seen[d.title]||0)>=2)continue;seen[d.title]=(seen[d.title]||0)+1;res.push({score:s,title:d.title,text:snip(d.body,ks,f,n)});if(res.length==k)break}return res}
-const useful=docs=>docs.filter(d=>d.score>=1.8);
+const useful=docs=>docs.filter(d=>d.score>=2.4);
 const ask=(q,docs)=>[{role:'system',content:D.kbsys},{role:'user',content:'Tài liệu:\n'+docs.map((d,i)=>'['+(i+1)+'] '+d.title+'\n'+d.text).join('\n\n')+'\n\nCâu hỏi: '+q}];
-function check(q,docs,o){if(!o||/không có|không (?:chứa|đề cập|cung cấp|nêu|tìm thấy)|tài liệu/iu.test(o))return null;o=o.replace(/\s*\[\d\]|\*\*/g,'').trim();const Q=new Set(tok(q)),aw=uq(tok(o)).filter(w=>!Q.has(w)&&!KS.has(w));
+function check(q,docs,o){o=(o||'').replace(/\s*\[\d\]|\*\*/g,'').trim().replace(/^(?:theo|dựa (?:vào|trên)|trong) (?:các |những )?(?:tài liệu|thông tin)[^,.:]{0,40}[,:]\s*/iu,'');
+ if(!o||/^không có(?![\p{L}\p{N}_])|không (?:chứa|đề cập|cung cấp|nêu|tìm thấy|được nêu|có (?:thông tin|câu trả lời|đáp án|dữ liệu))|tài liệu/iu.test(o))return null;o=o[0].toUpperCase()+o.slice(1);const Q=new Set(tok(q)),aw=uq(tok(o)).filter(w=>!Q.has(w)&&!KS.has(w));
  let best=null,b=-1;for(const d of docs){const s=new Set(tok(d.title+' '+d.text)),c=aw.filter(w=>s.has(w)).length;if(c>b){b=c;best=d}}
- const src=docs.map(d=>d.text).join(' ')+q;if((o.match(/\d+/g)||[]).some(n=>!src.includes(n)))return null;const have=new Set(tok(src+' '+docs.map(d=>d.title).join(' ')));
+ const src=docs.map(d=>d.text).join(' ')+' '+q;if((o.match(/\d+/g)||[]).some(n=>!src.includes(n)))return null;const have=new Set(tok(src+' '+docs.map(d=>d.title).join(' ')));
  if((o.normalize('NFC').match(/(?<=\s)\p{Lu}[\p{L}\p{N}_]*/gu)||[]).some(w=>!have.has(tok(w)[0])))return null;return{answer:o,source:best.title}}
 const X={terms,rank,useful,ask,check,strip,parse,interpret,note,messages,isFact,search,full,iso};if(typeof module!='undefined')module.exports=X;else g.Core=X})(typeof window!='undefined'?window:globalThis);

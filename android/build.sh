@@ -9,7 +9,7 @@ patchelf --page-size 16384 --set-rpath '$ORIGIN' $O/libslmserver.so; readelf -d 
 # Thư viện rỗng cho máy 32-bit: để app cài được và tự báo lý do, thay vì "Ứng dụng chưa được cài đặt"
 mkdir -p "$W/o/lib/armeabi-v7a"; echo '.globl slm32; slm32: bx lr' | arm-linux-gnueabihf-as -o "$W/o/s.o" -; arm-linux-gnueabihf-ld -shared -o "$W/o/lib/armeabi-v7a/libslm32.so" "$W/o/s.o"
 mkdir -p "$W/o/g"; . ./kho.env; mkdir -p "$W/o/src/vn/slm" "$W/o/assets"; cp assets/* "$W/o/assets/"; cp src/vn/slm/*.java "$W/o/src/vn/slm/"
-sed -i "s/@KBSHA@/$KBSHA/g;s/@KBSIZE@/$KBSIZE/g" "$W/o/src/vn/slm/Main.java"; sed -i "s/@KBMB@/$((KBSIZE/1000000))/g" "$W/o/assets/index.html"
+sed -i "s/@KBSHA@/$KBSHA/g;s/@KBSIZE@/$KBSIZE/g;s/@KBTAG@/${KBSHA:0:12}/g" "$W/o/src/vn/slm/Main.java"; sed -i "s/@KBMB@/$((KBSIZE/1000000))/g" "$W/o/assets/index.html"
 aapt package -f -m -J "$W/o/g" -M AndroidManifest.xml -S res -I $J
 javac -nowarn -source 8 -target 8 -encoding UTF-8 -bootclasspath $J -d "$W/o/c" "$W"/o/src/vn/slm/*.java "$W/o/g/vn/slm/R.java" -Xlint:none
 dalvik-exchange --dex --min-sdk-version=26 --output="$W/o/classes.dex" "$W/o/c"

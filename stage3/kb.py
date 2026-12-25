@@ -13,7 +13,7 @@ def ready(): return os.path.exists(DB)
 def connect(path=None): return sqlite3.connect(f"file:{path or DB}?mode=ro", uri=True, check_same_thread=False)
 
 FACT = (r"là gì|là ai|ở đâu|nằm ở|năm nào|ngày nào|khi nào|bao nhiêu|mấy (?:tỉnh|nước|người|năm|tầng|hành tinh)|(?:^|\s)ai (?:là|đã|phát minh|sáng tác|viết|tìm ra|sáng lập|vẽ|đặt)"
-        r"|(?:nước|quốc gia|sông|núi|thành phố|tỉnh|con|loài|đảo|hồ|biển|châu lục|hành tinh|đại dương|vua|triều đại|ngôn ngữ|nguyên tố|ngọn núi|sa mạc) nào|nào (?:lớn|cao|dài|sâu|nhỏ|đông|nhanh|nặng|nhiều|ở|thuộc|của|viết|đầu|cuối|nổi tiếng)|^ai |phát hiện ra|thủ đô|tác giả|nghĩa là|do ai|của ai|thuộc (?:tỉnh|nước|châu)")
+        r"|(?:nước|quốc gia|sông|núi|thành phố|tỉnh|con|loài|đảo|hồ|biển|châu lục|hành tinh|đại dương|vua|triều đại|ngôn ngữ|nguyên tố|ngọn núi|sa mạc) nào|nào (?:lớn|cao|dài|sâu|nhỏ|đông|nhanh|nặng|nhiều|ở|thuộc|của|viết|đầu|cuối|nổi tiếng)|^ai |phát hiện ra|nào\s*\??$|virus nào|công ty nào|nào chạy|thứ mấy|thủ đô|tác giả|nghĩa là|do ai|của ai|thuộc (?:tỉnh|nước|châu)")
 NOT = r"mình|tao|tui|tôi|bạn|em |anh ấy|dịch|viết (?:cho|giúp|một|hàm|bài|code)|gợi ý|kể (?:chuyện|một|mình)|tiếng (?:anh|nhật|hàn|trung|pháp)|thuế|lương|luật|thủ tục|khiếu nại|vay|lãi|bệnh|thuốc|đau|triệu chứng|hợp đồng|tính giúp|\d+\s*(?:cộng|trừ|nhân|chia|[-+*/x])\s*\d+"
 def is_fact(text):
     return len(text) < 110 and bool(slm_core._rx(rf"(?:{FACT})", text).search(text)) and not slm_core._rx(rf"(?<!\w)(?:{NOT})", text).search(text)
@@ -87,7 +87,7 @@ def answer(q, docs, slot=None):
     o = o[:1].upper() + o[1:]
     aw = set(tok(o)) - set(tok(q)) - STOP                      # nguồn = bài chứa nhiều từ của câu trả lời nhất
     best = max(docs, key=lambda d: len(aw & set(tok(d["title"] + " " + d["text"]))))
-    nums = re.findall(r"\d+", o); src = " ".join(d["text"] for d in docs) + q
+    nums = re.findall(r"\d+", o); src = " ".join(d["text"] for d in docs) + " " + q
     if any(n not in src for n in nums): return None, []       # con số không có trong tài liệu -> bỏ
     # Tên riêng không có trong tài liệu nghĩa là model tự nhớ ra, không được ghi là có nguồn
     have = set(tok(src + " " + " ".join(d["title"] for d in docs)))

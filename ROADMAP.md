@@ -41,7 +41,7 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 - ✅ App chat + ghi chú chạy offline (chay_slm.command)
 - ▶️ **Dùng thật 1 tuần, gom câu sai**
 - ⬜ Kiểm tra nhánh chuyên gia 9B trong app
-- ▶️ Kho kiến thức offline: code xong (kb.py, build_kb.py), chờ tạo kho Wikipedia trên Mac (tao_kho.command) rồi đo bằng eval_kb.py
+- ✅ Kho Wikipedia offline 245 MB: hỏi kiến thức đúng 42/50 câu mới (không kho: 21/50)
 
 ## Chặng 3b – LoRA theo nghề ⬜ (chỉ làm khi prompt + quy tắc không đủ)
 - ⬜ Chốt 2–3 nghề pilot; thử prompt + kho tài liệu nghề trước, LoRA sau
@@ -49,10 +49,10 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 
 ## Chặng 4 – App & thiết bị ⬜
 - ⬜ Chốt RAM tối thiểu, tier thiết bị
-- ✅ APK 0.1: llama.cpp + lõi SLM + ghi chú + thêm vào Lịch (android/)
+- ✅ APK 0.5: llama.cpp + lõi SLM + ghi chú + tự nhắc + kho Wikipedia (android/)
 - ⬜ Kết nối `ask_expert` tới model lớn (chốt model & vị trí server)
-- ▶️ **Chạy thử APK trên máy Android thật** (tốc độ, RAM, pin)
-- ⬜ Đưa kho Wikipedia lên điện thoại
+- ✅ Chạy thật trên Galaxy S20 FE: sẵn sàng sau 14 giây, 5/5 câu thử đúng
+- ▶️ **Dùng thật bản 0.5, gom câu sai**
 - ⬜ iOS
 
 ## Chặng 5 (v2) – Merge & tối ưu ⏸
@@ -68,3 +68,4 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 - 2026-11-10: Teacher 9B chạy ổn (~10 t/s), gen_teacher đang chạy 1457 prompt.
 - 2026-11-14: Train v1 xong; bản 6000 iter hỏng, chọn checkpoint 2000 đạt cả 3 ngưỡng eval.
 - 2026-12-25: Đo lại v1 bằng eval thật (48%), bỏ v1. Bản slm_core đạt 95%, có app chạy offline.
+- 2026-12-25: SLM chạy offline trên Galaxy S20 FE. Kho Wikipedia đưa điểm kiến thức từ 21 lên 42/50.
