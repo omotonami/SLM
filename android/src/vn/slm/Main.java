@@ -67,6 +67,23 @@ public class Main extends Activity {
     return new JSONObject().put("idf", idf).put("docs", out).toString();
   }
   void job(final Callable<Void> c) { if (busy) return; busy = true; screenOn(true); io.execute(new Runnable() { public void run() { try { c.call(); } catch (Exception e) { js("onFile", String.valueOf(e.getMessage())); } finally { busy = false; screenOn(false); } } }); }
+  final Map<Integer, Callable<Void>> asks = new ConcurrentHashMap<Integer, Callable<Void>>(); int askSeq = 100;
+  /** Xin quyền đúng lúc cần, rồi chạy tiếp ở luồng nền; bị từ chối thì báo lỗi cho giao diện. */
+  void with(final String perm, final int id, final Callable<Void> job) { if (checkSelfPermission(perm) == 0) { bg(id, job); return; }
+    runOnUiThread(new Runnable() { public void run() { final int c = askSeq++; asks.put(c, new Callable<Void>() { public Void call() { if (checkSelfPermission(perm) == 0) bg(id, job); else js("onLlm", id, false, "chưa được cấp quyền"); return null; } }); requestPermissions(new String[]{perm}, c); } }); }
+  void bg(final int id, final Callable<Void> job) { io.execute(new Runnable() { public void run() { try { job.call(); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
+  @Override public void onRequestPermissionsResult(int c, String[] p, int[] g) { Callable<Void> j = asks.remove(c); if (j != null) try { j.call(); } catch (Exception e) { /* đã báo */ } }
+  void place(int id) throws Exception {
+    final android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE); android.location.Location best = null;
+    for (String pr : lm.getProviders(true)) try { android.location.Location l = lm.getLastKnownLocation(pr); if (l != null && (best == null || l.getTime() > best.getTime())) best = l; } catch (SecurityException e) { /* nguồn này cần vị trí chính xác */ }
+    if (best == null || System.currentTimeMillis() - best.getTime() > 1800000L) { final BlockingQueue<android.location.Location> q = new LinkedBlockingQueue<android.location.Location>();
+      final android.location.LocationListener li = new android.location.LocationListener() { public void onLocationChanged(android.location.Location l) { q.offer(l); } public void onStatusChanged(String a, int b, Bundle c) { } public void onProviderEnabled(String a) { } public void onProviderDisabled(String a) { } };
+      try { for (String pr : lm.getProviders(true)) if (!"passive".equals(pr)) try { lm.requestLocationUpdates(pr, 0, 0, li, Looper.getMainLooper()); } catch (SecurityException e) { /* bỏ qua */ }
+        android.location.Location l = q.poll(10, TimeUnit.SECONDS); if (l != null) best = l; } finally { lm.removeUpdates(li); } }
+    if (best == null) throw new IOException("chưa lấy được vị trí"); String n = "";
+    try { List<android.location.Address> L = new android.location.Geocoder(this, new Locale("vi", "VN")).getFromLocation(best.getLatitude(), best.getLongitude(), 1); if (L != null && !L.isEmpty()) { android.location.Address d = L.get(0); n = d.getLocality() != null ? d.getLocality() : d.getAdminArea() != null ? d.getAdminArea() : ""; } } catch (Exception e) { /* không có tên thì vẫn có tọa độ */ }
+    js("onLlm", id, true, new JSONObject().put("lat", Math.round(best.getLatitude() * 100) / 100.0).put("lon", Math.round(best.getLongitude() * 100) / 100.0).put("name", n).toString()); }
+  void go(final Intent i) { runOnUiThread(new Runnable() { public void run() { try { startActivity(i); } catch (Exception e) { js("onToast", "Máy không có app phù hợp."); } } }); }
   @Override protected void onActivityResult(int q, int r, final Intent d) {
     if (q != 7 || r != RESULT_OK || d == null || d.getData() == null) return; final Uri u = d.getData();
     job(new Callable<Void>() { public Void call() throws Exception {
@@ -92,7 +109,7 @@ public class Main extends Activity {
 
   class Api {
     @JavascriptInterface public boolean hasModel() { return model.exists() && model.length() == SIZE; }
-    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.9"; }
+    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.10"; }
     @JavascriptInterface public boolean ok64() { return Build.SUPPORTED_64_BIT_ABIS.length > 0; }
     @JavascriptInterface public boolean hasKb() { return kbReady(); }
     @JavascriptInterface public void find(final int id, final String terms) { io.execute(new Runnable() { public void run() { try { js("onLlm", id, true, Main.find(kb(), terms, 120)); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
@@ -106,7 +123,7 @@ public class Main extends Activity {
     /** Chỉ gọi được các nguồn mở đã liệt kê; chỉ chạy khi người dùng bật "Tìm trên mạng". */
     @JavascriptInterface public void get(final int id, final String url) { io.execute(new Runnable() { public void run() { HttpURLConnection c = null; try {
       URL u = new URL(url); if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost()) || "off".equals(pref("net"))) throw new IOException("Không được phép");
-      c = (HttpURLConnection) u.openConnection(); c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setRequestProperty("User-Agent", "SLM-Viet/0.9 (https://github.com/omotonami/SLM)");
+      c = (HttpURLConnection) u.openConnection(); c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setRequestProperty("User-Agent", "SLM-Viet/0.10 (https://github.com/omotonami/SLM)");
       int code = c.getResponseCode(); if (code != 200) throw new IOException("Mã " + code); js("onLlm", id, true, read(c.getInputStream())); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } finally { if (c != null) c.disconnect(); } } }); }
     /** Tìm web qua Tavily bằng khóa người dùng tự nhập trong Cài đặt. Chỉ gửi câu tìm kiếm. */
     @JavascriptInterface public void search(final int id, final String q) { io.execute(new Runnable() { public void run() { HttpURLConnection c = null; try {
@@ -116,6 +133,25 @@ public class Main extends Activity {
       c.getOutputStream().write(new org.json.JSONObject().put("query", q).put("max_results", 5).put("search_depth", "basic").toString().getBytes(StandardCharsets.UTF_8));
       int code = c.getResponseCode(); if (code != 200) throw new IOException(code == 401 ? "khóa không đúng" : code == 429 || code == 432 ? "hết lượt" : "mã " + code);
       js("onLlm", id, true, read(c.getInputStream())); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } finally { if (c != null) c.disconnect(); } } }); }
+    @JavascriptInterface public void locate(final int id) { with("android.permission.ACCESS_COARSE_LOCATION", id, new Callable<Void>() { public Void call() throws Exception { place(id); return null; } }); }
+    @JavascriptInterface public void contacts(final int id, final String name) { with("android.permission.READ_CONTACTS", id, new Callable<Void>() { public Void call() throws Exception { JSONArray o = new JSONArray(); Set<String> seen = new HashSet<String>();
+      Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null);
+      if (c != null) try { while (c.moveToNext()) if (c.getString(0) != null && c.getString(1) != null && seen.add(c.getString(0) + c.getString(1).replaceAll("[^0-9+]", ""))) o.put(new JSONArray().put(c.getString(0)).put(c.getString(1))); } finally { c.close(); }
+      js("onLlm", id, true, o.toString()); return null; } }); }
+    @JavascriptInterface public void events(final int id, final double from, final double to) { with("android.permission.READ_CALENDAR", id, new Callable<Void>() { public Void call() throws Exception { JSONArray o = new JSONArray();
+      Cursor c = CalendarContract.Instances.query(getContentResolver(), new String[]{"title", "begin", "allDay"}, (long) from, (long) to);
+      if (c != null) try { while (c.moveToNext() && o.length() < 30) o.put(new JSONArray().put(c.getString(0)).put(c.getLong(1)).put(c.getInt(2))); } finally { c.close(); }
+      js("onLlm", id, true, o.toString()); return null; } }); }
+    /** Chỉ mở app với nội dung điền sẵn. Không bao giờ tự gọi, tự gửi: nút cuối luôn do người dùng bấm. */
+    @JavascriptInterface public String act(String k, String a, String b, String c) { try {
+      if (k.equals("call")) go(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", a, null)));
+      else if (k.equals("sms")) go(new Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", a, null)).putExtra("sms_body", b));
+      else if (k.equals("mail")) go(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(a, "@") + "?subject=" + Uri.encode(b) + "&body=" + Uri.encode(c))));
+      else if (k.equals("timer")) go(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, Integer.parseInt(a)).putExtra(AlarmClock.EXTRA_MESSAGE, b).putExtra(AlarmClock.EXTRA_SKIP_UI, true));
+      else if (k.equals("torch")) { android.hardware.camera2.CameraManager m = (android.hardware.camera2.CameraManager) getSystemService(CAMERA_SERVICE); for (String x : m.getCameraIdList()) if (Boolean.TRUE.equals(m.getCameraCharacteristics(x).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE))) { m.setTorchMode(x, a.equals("1")); return ""; } return "Máy không có đèn pin."; }
+      else if (k.equals("open")) { Intent i = getPackageManager().getLaunchIntentForPackage(a); if (i == null) return "Máy chưa cài app này."; go(i); }
+      else return "Việc này chưa làm được."; return ""; } catch (Exception e) { return "Không làm được: " + e.getMessage(); } }
+    @JavascriptInterface public String apps() { JSONArray o = new JSONArray(); android.content.pm.PackageManager pm = getPackageManager(); for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) o.put(new JSONArray().put(String.valueOf(r.loadLabel(pm))).put(r.activityInfo.packageName)); return o.toString(); }
     @JavascriptInterface public void open(String url) { if (url.startsWith("https://")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { js("onToast", "Máy không có trình duyệt."); } }
     @JavascriptInterface public void share(String text) { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Chuyển câu hỏi sang app")); }
     @JavascriptInterface public void pick() { runOnUiThread(new Runnable() { public void run() { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 7); } }); }

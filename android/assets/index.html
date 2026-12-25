@@ -21,11 +21,11 @@ button{font:inherit;border-radius:10px;border:1px solid var(--line);background:v
 <section id="notes" hidden><div class="sc" id="ns" style="gap:0"></div></section>
 <section id="cfg" hidden><div class="sc">
 <label class="row"><span>Tìm trên mạng<small>Thời tiết, tin tức, mua sắm, kiến thức. Chỉ gửi câu hỏi loại này đi. Ghi chú và trò chuyện luôn ở trong máy.</small></span><input type="checkbox" id="net"></label>
-<label class="row"><span>Nơi bạn ở<small>Để hỏi "mai có mưa không"</small></span><input type="text" id="plc" placeholder="Đà Nẵng"></label>
+<label class="row"><span>Nơi bạn ở<small id="gps">Dùng khi không lấy được vị trí</small></span><input type="text" id="plc" placeholder="Đà Nẵng"></label>
 <label class="row"><span>Khóa tìm kiếm Tavily<small id="tvs"></small></span><input type="text" id="tv" autocomplete="off" placeholder="tvly-…"></label>
 <div class="row"><span>Kho Wikipedia trong máy<small id="kbs"></small></span><button id="kbb"></button></div><p id="kbp" class="t" aria-live="polite"></p>
 <p class="t" id="ver"></p></div></section>
-<script src="data.js"></script><script src="core.js"></script><script src="web.js"></script>
+<script src="data.js"></script><script src="core.js"></script><script src="web.js"></script><script src="act.js"></script>
 <script>
 const $=x=>document.getElementById(x),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},log=$('log');
 let N=[];try{N=JSON.parse(A.load())}catch(e){}// Có giờ mà không nói ngày: hôm nay, hoặc ngày mai nếu giờ đó đã qua
@@ -43,7 +43,7 @@ function draw(){$('ns').replaceChildren(...(N.length?[...N].sort((a,b)=>key(a)<k
 const d=el('div','',n.title);d.append(el('small','',when(n)||'Không có ngày'));const x=el('button','','Xóa');x.setAttribute('aria-label','Xóa: '+n.title);x.onclick=()=>{N=N.filter(m=>m!==n);keep()};e.append(c,d,x);return e}):[el('p','','Chưa có ghi chú nào. Thử nhắn "mai 9h họp với khách".')]))}
 function tab(k){['chat','notes','cfg'].forEach((x,i)=>{$(x).hidden=k!=i+1;$('t'+(i+1)).setAttribute('aria-selected',k==i+1)});if(k==2)draw();if(k==3)cfg()}
 [1,2,3].forEach(k=>$('t'+k).onclick=()=>tab(k));
-function cfg(){$('net').checked=A.pref('net')!='off';$('plc').value=A.pref('place');$('tv').value=A.pref('tavily');$('tvs').textContent=A.pref('tavily')?'Đang tìm trên toàn internet.':'Chưa có: chỉ tìm được Wikipedia và tin tức. Lấy miễn phí ở tavily.com.';const h=A.hasKb();$('kbs').textContent=h?'Đã có. Tra được kiến thức khi mất mạng.':'Không bắt buộc. Tải @KBMB@ MB để tra kiến thức khi mất mạng.';$('kbb').textContent=h?'Xóa':'Tải';$('ver').textContent=A.device()}
+function cfg(){$('net').checked=A.pref('net')!='off';$('plc').value=A.pref('place');$('gps').textContent=(here?'Đang dùng vị trí máy: '+(here.name||here.lat+', '+here.lon):'Dùng khi không lấy được vị trí')+'. Múi giờ '+TZ+'.';$('tv').value=A.pref('tavily');$('tvs').textContent=A.pref('tavily')?'Đang tìm trên toàn internet.':'Chưa có: chỉ tìm được Wikipedia và tin tức. Lấy miễn phí ở tavily.com.';const h=A.hasKb();$('kbs').textContent=h?'Đã có. Tra được kiến thức khi mất mạng.':'Không bắt buộc. Tải @KBMB@ MB để tra kiến thức khi mất mạng.';$('kbb').textContent=h?'Xóa':'Tải';$('ver').textContent=A.device()}
 $('net').onchange=e=>A.setPref('net',e.target.checked?'on':'off');$('plc').onchange=e=>A.setPref('place',e.target.value.trim());
 $('tv').onchange=e=>{A.setPref('tavily',e.target.value.trim());cfg()};
 $('kbb').onclick=()=>{if(A.hasKb()){A.dropKb();cfg()}else{$('kbb').disabled=true;$('kbp').textContent='Đang kết nối…';A.getKb()}};
@@ -52,6 +52,34 @@ const netOn=()=>A.pref('net')!='off',get1=u=>new Promise((r,j)=>{wait[++seq]=[r,
 function btn(m,t,f){const b=el('button','',t);b.onclick=()=>f(b);m.append(b);return b}
 const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com/search?q='+encodeURIComponent(q)));
 function shop(t){const s=Web.shop(t);if(!s)return add('Bạn muốn mua gì? Nhắn ví dụ "tìm mua tai nghe dưới 500k".');const m=add(s.q[0].toUpperCase()+s.q.slice(1)+(s.max?'\nTối đa '+s.vnd:''),'','Tìm chỗ mua, bấm để xem giá thật');for(const[n,u]of s.links)btn(m,n,()=>A.open(u));return m}
+const call=(f,...a)=>new Promise((r,j)=>{wait[++seq]=[r,j];A[f](seq,...a)}),TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'?';
+let here=null;const locate=()=>call('locate').then(x=>{here=JSON.parse(x)}).catch(()=>{});
+// SLM viết lại câu thiếu dấu hoặc nói tắt thành câu tiếng Việt đủ ý cho các công cụ. Lệch số hay lệch chữ so với câu gốc thì bỏ, dùng câu gốc.
+const USYS='Viết lại câu cuối của người dùng thành MỘT câu tiếng Việt chuẩn, đủ dấu, đủ chủ đề, để công cụ khác hiểu được. Câu nói tắt thì lấy chủ đề từ các câu trước. Giữ nguyên tên riêng, con số và ý muốn. Không trả lời câu hỏi. Chỉ in câu viết lại.';
+const FOL=/^(?:còn|thế|vậy|rồi|ừ)(?![\p{L}])|thì sao|(?:^|\s)(?:nó|cái đó|cái này|ở đó|chỗ đó|ông ấy|bà ấy|ông đó|người đó|loại đó)(?![\p{L}])/iu,W_=s=>Core.strip(s).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
+async function understand(raw,fx){const bare=Core.strip(raw)===raw&&W_(raw).length>1&&/\p{L}{2}/u.test(raw),fol=hist.length&&W_(fx).length<=8&&FOL.test(fx);if(!bare&&!fol)return null;
+const U=[['mai co phai di hop khong','Mai có phải đi họp không?'],['nhan cho me la con ve tre','Nhắn cho mẹ là con về trễ']].flatMap(([a,b])=>[{role:'user',content:a},{role:'assistant',content:b}]);
+const ctx=fol?'Các câu trước: '+hist.map(h=>h[0]).join(' / ')+'\nCâu cuối: ':'';
+let o=(await llm([{role:'system',content:USYS},...U,{role:'user',content:ctx+raw}],80,0,1)).split('\n')[0].replace(/^["“]|["”]$/g,'').trim();
+const a=W_(raw),b=new Set(W_(o)),d=x=>(x.match(/\d+/g)||[]).join();if(!o||o.length>raw.length+(fol?90:20)||(fol?!d(raw).split(',').every(n=>d(o).includes(n)):d(o)!=d(raw)))return null;
+const keep=a.filter(x=>b.has(x)).length/a.length;if(keep<(fol?.4:.85))return null;return{text:o,same:!fol&&W_(o).join(' ')==a.join(' ')}}
+// ---- Gọi app khác ----
+const did=(e,ok)=>add(e||ok,e?'err':'',e?'':'Đã làm');
+function ask2(txt,B){const m=add(txt,'','Cần bạn xác nhận');for(const[n,f]of B)btn(m,n,b=>{m.querySelectorAll('button').forEach(x=>x.disabled=true);const e=f();if(e)add(e,'err')});btn(m,'Thôi',()=>m.querySelectorAll('button').forEach(x=>x.disabled=true));return m}
+async function people(name){if(/^[+\d][\d .-]{6,}$/.test(name))return[[name,name]];const q=W_(name),L=JSON.parse(await call('contacts',name)),s=n=>{const w=W_(n);return w.join(' ')==q.join(' ')?2:q.every(x=>w.includes(x))?1:0};const R=L.map(x=>[s(x[0]),x]).filter(x=>x[0]);const top=Math.max(0,...R.map(x=>x[0]));return R.filter(x=>x[0]==top).slice(0,4).map(x=>x[1])}
+async function act(a){last=null;if(a.k=='torch')return did(A.act('torch',a.on?'1':'0','',''),a.on?'Đã bật đèn pin.':'Đã tắt đèn pin.');
+if(a.k=='timer')return did(A.act('timer',''+a.sec,a.label,''),'Đã hẹn giờ '+a.say+(a.label?': '+a.label:'')+'.');
+if(a.k=='youtube'){A.open('https://www.youtube.com/results?search_query='+encodeURIComponent(a.q));return add('Đã mở YouTube tìm: '+a.q,'','Đã làm')}
+if(a.k=='home'){const m=add('Google Home không cho app khác ra lệnh trực tiếp, nên mình chưa tự '+a.what+' được. Mở Google Home để bấm nhé.');btn(m,'Mở Google Home',()=>{const e=A.act('open','com.google.android.apps.chromecast.app','','');if(e)add(e,'err')});return m}
+if(a.k=='app'){const q=W_(a.name).join(' '),L=JSON.parse(A.apps()),n=x=>W_(x[0]).join(' '),h=L.find(x=>n(x)==q)||L.find(x=>n(x).startsWith(q))||L.find(x=>(' '+n(x)+' ').includes(' '+q+' '));if(!h)return add('Không thấy app "'+a.name+'" trên máy.');return did(A.act('open',h[1],'',''),(a.note?a.note+'\n':'')+'Đã mở '+h[0]+'.')}
+if(a.k=='mail'){const o=(await llm([{role:'system',content:'Viết email tiếng Việt lịch sự, ngắn, đúng ý người dùng, viết ở ngôi người gửi. Không thêm thông tin người dùng không nói. Dòng đầu là "Tiêu đề: ...", rồi nội dung. Không markdown.'},{role:'user',content:'Gửi '+(a.to||'người nhận')+'. Nội dung cần nói: '+a.body}],260,0,1)).replace(/\*\*/g,''),h=o.match(/^\s*(?:tiêu đề|subject)\s*:\s*(.+)\n+([\s\S]+)/iu),sub=h?h[1].trim():a.body.slice(0,60),body=(h?h[2]:o).trim(),to=/\S+@\S+\.\S+/.test(a.to)?a.to.match(/\S+@\S+\.\S+/)[0]:'';
+return ask2('Email'+(a.to?' cho '+a.to:'')+(to||!a.to?'':' (bạn điền địa chỉ trong app mail)')+'\nTiêu đề: '+sub+'\n\n'+body,[['Mở app mail để gửi',()=>A.act('mail',to,sub,body)]])}
+let L;try{L=await people(a.to)}catch(e){return add('Không xem được danh bạ ('+e.message+'). Cho phép quyền Danh bạ, hoặc nhắn thẳng số điện thoại.','err')}
+if(!L.length)return add('Không thấy "'+a.to+'" trong danh bạ. Nhắn thẳng số điện thoại cũng được.');
+return a.k=='call'?ask2('Gọi cho ai?',L.map(([n,p])=>['Gọi '+n+(n==p?'':' · '+p),()=>A.act('call',p,'','')])):ask2('Tin nhắn: '+a.body,L.map(([n,p])=>['Nhắn '+n+(n==p?'':' · '+p),()=>A.act('sms',p,a.body,'')]))}
+// Lịch trong máy (Google Calendar...) gộp vào câu trả lời "mai tao có lịch gì"
+async function phoneCal(t,now){if(!/lịch|hẹn|họp|bận|rảnh|sự kiện/iu.test(t)&&!/\b(lich|hen|hop|ban|ranh)\b/.test(t))return[];const w=Core.parse(t,now).date,d0=w?new Date(w+'T00:00'):new Date(now.getFullYear(),now.getMonth(),now.getDate()),d1=new Date(+d0+(w||/hôm nay|hom nay/i.test(t)?1:7)*864e5);
+try{return JSON.parse(await call('events',+d0,+d1)).map(([n,b,all])=>{const x=new Date(b);return'• '+(n||'(không tên)')+' ('+(all?'cả ngày':String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'))+' · '+x.getDate()+'/'+(x.getMonth()+1)+')'})}catch(e){return[]}}
 const tav=()=>A.pref('tavily')?q=>new Promise((r,j)=>{wait[++seq]=[r,j];A.search(seq,q)}):null;
 // Tìm, đọc, rồi trả lời kèm nguồn. Trả về null nếu không có nguồn nào.
 async function research(t,q){if(!netOn()||!A.online())return null;const w=add('Đang tìm: '+q);let D=[];try{D=Core.pick(q,await Web.find(q,new Date(),get,tav()))}catch(e){}
@@ -62,7 +90,7 @@ if(Web.find.err){m.append(el('div','t','Tavily lỗi ('+Web.find.err+'), đang d
 last=t;if(a){hist.push([t,a.replace(/ ?\[\d\]/g,'').slice(0,400)]);hist=hist.slice(-3)}return m}
 async function learn(t){{const q=Web.learn(t),m=await research(q+' là gì, có gì đáng chú ý',q);if(m)return m}const q=Web.learn(t),a=await know(/là gì|là ai/i.test(q)?q:q+' là gì');return a?google(show(a),q):google(add('Chưa tìm được bài phù hợp'+(netOn()&&A.online()?'.':', và đang không dùng mạng.')),q)}
 async function web(k,t,now){if(k=='learn')return learn(t);const q=Web.clean(t);if(!netOn())return add('Bạn đang tắt tìm trên mạng. Bật lại trong Cài đặt.');if(!A.online())return add('Đang không có mạng nên chưa tra được.');
-try{if(k=='weather'){const r=await Web.weather(t,A.pref('place'),now,get);if(r.need){waitPlace=t;return add('Bạn ở đâu? Nhắn tên nơi đó, ví dụ "Đà Nẵng", mình sẽ nhớ cho lần sau.')};if(r.place&&!A.pref('place'))A.setPref('place',r.place);return add(r.text,'',r.src)}
+try{if(k=='weather'){const r=await Web.weather(t,A.pref('place'),now,get,here);if(r.need){waitPlace=t;return add('Bạn ở đâu? Nhắn tên nơi đó, ví dụ "Đà Nẵng", mình sẽ nhớ cho lần sau.')};if(r.place&&!here&&!A.pref('place'))A.setPref('place',r.place);return add(r.text,'',r.src)}
 if(k=='web'){{const m=await research(q,q);if(m)return m}const a=Core.isFact(q)&&await online(q);return a?google(show(a),q):google(add('Không tìm được nguồn nào cho câu này.'),q)}
 if(k=='shop'){const s=Web.shop(t);if(s&&tav())await research('Nên mua '+s.q+(s.max?' dưới '+s.vnd:'')+' loại nào, giá bao nhiêu',s.q+' giá'+(s.max?' dưới '+s.vnd:'')+' nên mua');return shop(t)}if(k=='map'){const m=add(q[0].toUpperCase()+q.slice(1),'','Tìm trên bản đồ');btn(m,'Mở Bản đồ',()=>A.open(Web.map(t)));return m}
 if(k=='news'){const D=await Web.digest(t,now,get);if(D.length){const m=add('','','Điểm tin, bấm để đọc cả bài');for(const n of D){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.append(el('b','',n.title),el('span','sum',n.sum),el('small','',n.source+', '+n.ago))}return m}}
@@ -77,17 +105,22 @@ async function read(t,R,src){const d=Core.useful(Core.rank(t,R,3,700));if(!d.len
 const local=async t=>A.hasKb()?read(t,await find(Core.terms(t)),'Wikipedia trong máy'):null,online=async t=>netOn()&&A.online()?read(t,await Web.wiki(t,get),'Wikipedia trên mạng').catch(()=>null):null;
 const know=async t=>await local(t)||await online(t).catch(()=>null);
 function show(k){return add(k.answer,'','Theo '+k.src+': '+k.source)}
-async function send(raw){const now=new Date(),t=Web.fix(raw);{const k=Web.clock(t,now);if(k){last=null;return add(k)}}
+async function send(raw){const t=Web.fix(raw),r=await quick(t);if(r!==undefined)return r;
+const u=await understand(raw,t).catch(()=>null);if(u&&u.text!=raw){add('Hiểu là: '+u.text,'t');const f=Web.fix(u.text),q=await quick(f);if(q!==undefined)return q;return talk(u.same||hist.length&&FOL.test(t)?u.text:raw,f,new Date())}
+last=null;return talk(raw,t,new Date())}
+// việc nhận ra được ngay, không cần model
+async function quick(t){const now=new Date();{const k=Web.clock(t,now);if(k){last=null;return add(k)}}
 {const k=Web.calc(t);if(k){last=null;return add(k,'','Máy tính')}}
+{const a=Act.parse(t,now);if(a){waitPlace=null;return act(a)}}
 if(Web.req(t)){waitPlace=null;return doit(t,false)}
 const c={last,place:waitPlace},p=Web.plan(t,c);waitPlace=null;
-if(p){if(p.k=='none')return add('Bạn muốn tra câu gì? Nhắn cả câu giúp mình.');last=p.q;if(p.k=='btn')return google(add('Câu này có chuyện riêng của bạn nên mình không tự gửi lên mạng. Bấm nút nếu vẫn muốn tìm.'),p.q);await web(p.k,p.q,now);return}
-last=null;return talk(raw,t,now)}
+if(p){if(p.k=='none')return add('Bạn muốn tra câu gì? Nhắn cả câu giúp mình.');last=p.q;if(p.k=='btn')return google(add('Câu này có chuyện riêng của bạn nên mình không tự gửi lên mạng. Bấm nút nếu vẫn muốn tìm.'),p.q);await web(p.k,p.q,now);return null}
+return undefined}
 async function talk(t,fx,now){
 const pv=Web.priv(fx)||Core.secret(t),ask=!pv&&!Core.full(t,N,now).length;
-if(Web.self(fx))return add('Mình là SLM Việt, trợ lý chạy ngay trên máy này. Mình ghi chú, nhắc việc, xem thời tiết, đọc tin, tìm chỗ mua, tính tiền, và tra mạng rồi trả lời kèm nguồn.');
+if(Web.self(fx))return add('Mình là SLM Việt, trợ lý chạy ngay trên máy này. Mình ghi chú, nhắc việc, xem thời tiết, đọc tin, tìm chỗ mua, tính tiền, soạn mail và tin nhắn, gọi điện, mở app, và tra mạng rồi trả lời kèm nguồn.');
 // câu gõ không dấu: để model viết lại câu tìm kiếm có dấu trước
-const bare=Core.strip(fx)===fx;if(Core.isFact(fx)&&ask&&!bare&&await research(fx,fx))return;
+const bare=Core.strip(t)===t&&fx===Web.fix(t)&&fx.split(' ').length>1;if(Core.isFact(fx)&&ask&&!bare&&await research(fx,fx))return;
 if(Core.isFact(fx)&&ask&&!bare){const k=await know(fx);if(k){last=t;show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
 const o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'||r.route=='web'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
@@ -95,12 +128,12 @@ if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso
 if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.split(':').map(Number),at=new Date(y,mo-1,d,h,p);if(at>now){const ok=A.askNotify();m.append(el('div','t',(n.type!='reminder'&&at-now>9e5?'Sẽ báo trước 15 phút':'Sẽ báo lúc '+n.time)+(ok?'':'. Nhớ bấm cho phép thông báo.')))}}
 
 if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
-else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length&&!pv)google(m,t)}
+else if(r.route=='search'){const L=r.hits||Core.search(t,N,now),K=await phoneCal(fx,now);if(K.length)add(K.join('\n'),'','Trong lịch của máy');if(K.length&&!L.length)return;const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length&&!pv)google(m,t)}
 else if(r.route=='web'||r.route=='expert'){const q=r.query||fx;if(pv||!await research(bare?q:t,q)){const m=await doit(t,true);if(pv&&netOn())btn(m,'Tra mạng câu này',b=>{b.disabled=true;research(t,q)})}}
 else if(Web.punt(r.answer)||Web.echo(t,r.answer)){if(Web.open(fx)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
 else{last=t;const F=Core.isFact(t)||Web.unsure(t);if(F&&ask&&await research(t,fx))return;if(F&&HEALTH.test(t))return nosrc(t);if(Core.isFact(fx))return google(add('Chưa tìm được nguồn cho câu này nên mình không đoán.'),fx);hist.push([t,r.answer]);hist=hist.slice(-3);const m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
-async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();
+async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);locate();log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();
 try{await llm(Core.messages('chào'),4);w.remove();add('Sẵn sàng sau '+Math.round((Date.now()-t0)/1000)+' giây. Mình chạy ngay trên máy này, không cần mạng.\nThử nhắn "mai 9h họp với khách" "tin tức hôm nay" hoặc "tìm mua tai nghe dưới 500k".')}catch(e){w.remove();const m=add('Không chạy được model trên '+A.device()+'.\n'+e.message,'err'),b=el('button','','Thử lại');b.onclick=start;m.append(b);return}$('b').disabled=false}
 function onProgress(t,p){const c=!$('cfg').hidden;(c?$('kbp'):$('st')).textContent=t+': '+p+'%';if(c)return;$('pg').hidden=false;$('pg').value=p;$('dl').disabled=$('pk').disabled=true}
 function onFile(err){if(!$('nav').hidden){$('kbb').disabled=false;$('kbp').textContent=err;cfg();return}$('dl').disabled=$('pk').disabled=false;$('pg').hidden=true;$('st').textContent=err;$('st').className=err?'err':'';if(!err&&A.hasModel())start()}
