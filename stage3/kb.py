@@ -2,7 +2,7 @@
 import math, os, re, sqlite3, unicodedata, zlib
 import vn_time, slm_core
 DB = os.environ.get("SLM_KB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "kho_kien_thuc.db"))
-STOP = set("là gì ai nào đâu bao nhiêu mấy khi có không ở của và thì được cho biết hãy hỏi vậy nhỉ thế à ạ đã đang sẽ bị do bởi với các những một cái trong về từ ra vào nằm tên gọi như này đó kia hay hoặc ta nhất tại vì sao mình tôi bạn em xin giúp giải thích ngắn gọn la gi ai nao dau bao nhieu may khi co khong o cua va thi duoc cho biet".split())
+STOP = set("là gì ai nào đâu bao nhiêu mấy khi có không ở của và thì được cho biết hãy hỏi vậy nhỉ thế à ạ đã đang sẽ bị do bởi với các những một cái trong về từ ra vào nằm tên gọi như này đó kia hay hoặc ta tại vì sao mình tôi bạn em xin giúp giải thích ngắn gọn la gi ai nao dau bao nhieu may khi co khong o cua va thi duoc cho biet".split())
 _T = {a + b: c + d for a, b, c, d in [x for v in ("oa", "oe", "uy") for x in zip(v[0] * 5, {"a": "àáảãạ", "e": "èéẻẽẹ", "y": "ỳýỷỹỵ"}[v[1]], {"o": "òóỏõọ", "u": "ùúủũụ"}[v[0]], v[1] * 5)]}
 def norm(s):
     """Thống nhất kiểu đặt dấu: hoá -> hóa, thuỷ -> thủy (trừ 'quý')."""
@@ -31,12 +31,12 @@ def unpack(p):
             c = p[i]; i += 1; n |= (c & 127) << s; s += 7
             if c < 128: break
         d += n; yield d, p[i]; i += 1
-def candidates(q, con, k=120):
-    N = con.execute("SELECT v FROM meta WHERE k='n'").fetchone()[0]; sc = {}
+def candidates(q, con, k=120, W=None):
+    N = con.execute("SELECT v FROM meta WHERE k='n'").fetchone()[0]; sc = {}; W = {} if W is None else W
     for t in terms(q):
         r = con.execute("SELECT df, p FROM term WHERE t=?", (t,)).fetchone()
         if not r: continue
-        idf = math.log(1 + N / r[0])
+        idf = W[t] = math.log(1 + N / r[0])
         for d, v in unpack(r[1]): sc[d] = sc.get(d, 0) + idf * v
     return sorted(sc, key=lambda d: (-sc[d], d))[:k]
 def snip(text, ks, f, n):
@@ -49,17 +49,23 @@ def snip(text, ks, f, n):
         ws = set(tok(f(" ".join(S[i:j])))); c = sum(w in ws for w in ks)
         if c > best[0]: best = (c, i, j)
     return " ".join(S[best[1]:best[2]])[:n]
+def run(seq, flat):
+    """Chuỗi từ liên tiếp dài nhất của câu hỏi xuất hiện nguyên văn trong đoạn ("cao nhất việt nam")."""
+    best = 0
+    for i in range(len(seq)):
+        while i + best < len(seq) and " " + " ".join(seq[i:i + best + 1]) + " " in flat: best += 1
+    return best
 def search(q, con, k=3, n=700):
-    q = norm(q); kw = [w for w in tok(q) if w not in STOP] or tok(q)
-    nod = plain(q) == q; f = plain if nod else norm
-    big = list(dict.fromkeys(" ".join(x) for x in zip(kw, kw[1:]))); ks = list(dict.fromkeys(kw)); out = []
-    for rid in candidates(q, con):
+    q = norm(q); kw = [w for w in tok(q) if w not in STOP] or tok(q); W = {}
+    nod = plain(q) == q; f = plain if nod else norm; ks = list(dict.fromkeys(kw)); out = []; C = candidates(q, con, 120, W)
+    iw = {w: W.get(plain(w), 12.) for w in ks}; tot = sum(iw.values()); m = max(1, len(kw) - 1)
+    for rid in C:
         title, part, links, z = con.execute("SELECT title, part, links, body FROM doc WHERE id=?", (rid,)).fetchone()
-        body = zlib.decompress(z).decode(); words = tok(f(title + " " + body)); ws = set(words); flat = " " + " ".join(words) + " "
+        body = zlib.decompress(z).decode(); words = tok(f(title + " . " + body)); ws = set(words); flat = " " + " ".join(words) + " "
         tw = [w for w in tok(re.sub(r"\(.*?\)", "", f(title))) if w not in STOP]
-        s = 2 * sum(w in ws for w in ks) / max(1, len(ks)) + (1.5 * sum(" " + g + " " in flat for g in big) / len(big) if big else 0)
-        if tw: s += 1.6 * sum(w in ks for w in tw) / len(tw) * min(1, len(tw) / max(1, len(ks)) + .4)
-        out.append((s + .12 * math.log1p(links) + (.25 if part == 0 else 0), title, body, rid))
+        s = 3 * sum(iw[w] for w in ks if w in ws) / tot + 1.5 * max(0, run(kw, flat) - 1) / m + 1.0 * sum(" " + a + " " + b + " " in flat for a, b in zip(kw, kw[1:])) / m
+        if tw: s += 1.2 * sum(w in iw for w in tw) / len(tw) * min(1, sum(iw[w] for w in set(tw) if w in iw) / tot + .3)
+        out.append((s + .06 * math.log1p(links) + (.25 if part == 0 else 0), title, body, rid))
     out.sort(key=lambda x: (-round(x[0], 6), x[3])); res, seen = [], {}
     for s, t, b, _ in out:
         if seen.get(t, 0) >= 2: continue
@@ -68,14 +74,17 @@ def search(q, con, k=3, n=700):
     return res
 
 SYS = "Bạn trả lời câu hỏi bằng tiếng Việt, CHỈ dựa vào tài liệu được đưa. Trả lời thẳng vào câu hỏi trong 1 đến 2 câu, chép đúng tên riêng và con số trong tài liệu. Nếu tài liệu không chứa câu trả lời, chỉ in: KHÔNG CÓ"
+RAW = [None]
 def answer(q, docs, slot=None):
     """-> (câu trả lời, [tên bài]) hoặc (None, []) nếu tài liệu không có đáp án."""
-    docs = [d for d in docs if d["score"] >= 1.8]            # không khớp đủ thì đừng đưa cho model
+    docs = [d for d in docs if d["score"] >= 2.4]            # không khớp đủ thì đừng đưa cho model
     if not docs: return None, []
     ctx = "\n\n".join(f"[{i}] {d['title']}\n{d['text']}" for i, d in enumerate(docs, 1))
     o = slm_core.complete([{"role": "system", "content": SYS}, {"role": "user", "content": f"Tài liệu:\n{ctx}\n\nCâu hỏi: {q}"}], max_tokens=160, slot=slot)
-    if not o or re.search(r"không có|không (?:chứa|đề cập|cung cấp|nêu|tìm thấy)|tài liệu", o, re.I): return None, []
-    o = re.sub(r"\s*\[\d\]|\*\*", "", o).strip()
+    RAW[0] = o
+    o = re.sub(r"\s*\[\d\]|\*\*", "", o).strip(); o = re.sub(r"^(?:theo|dựa (?:vào|trên)|trong) (?:các |những )?(?:tài liệu|thông tin)[^,.:]{0,40}[,:]\s*", "", o, flags=re.I)
+    if not o or re.search(r"^không có(?!\w)|không (?:chứa|đề cập|cung cấp|nêu|tìm thấy|được nêu|có (?:thông tin|câu trả lời|đáp án|dữ liệu))|tài liệu", o, re.I): return None, []
+    o = o[:1].upper() + o[1:]
     aw = set(tok(o)) - set(tok(q)) - STOP                      # nguồn = bài chứa nhiều từ của câu trả lời nhất
     best = max(docs, key=lambda d: len(aw & set(tok(d["title"] + " " + d["text"]))))
     nums = re.findall(r"\d+", o); src = " ".join(d["text"] for d in docs) + q

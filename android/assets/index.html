@@ -13,8 +13,8 @@ button{font:inherit;border-radius:10px;border:1px solid var(--line);background:v
 .n{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}.n div{flex:1;min-width:0;overflow-wrap:anywhere}.n small{color:var(--mut);display:block}.d div{text-decoration:line-through;color:var(--mut)}.n input{width:24px;height:24px}
 #setup{padding:32px 24px;gap:14px;overflow:auto}#setup h1{font-size:24px;line-height:1.25;margin:0}#setup p{margin:0}progress{width:100%;height:10px;accent-color:var(--acc)}
 </style>
-<section id="setup" hidden><h1>Tải model một lần, sau đó dùng không cần mạng</h1><p>File nặng 1,28 GB, nên dùng Wi-Fi. Giữ app mở trong lúc tải. Mất mạng thì bấm lại để tải tiếp.</p><p id="ram"></p>
-<button class="p" id="dl">Tải model</button><button id="pk">Chọn file có sẵn trên máy</button><p id="st" aria-live="polite"></p><progress id="pg" max="100" value="0" hidden></progress></section>
+<section id="setup" hidden><h1 id="hd"></h1><p id="ds"></p><p id="ram"></p>
+<button class="p" id="dl">Tải về</button><button id="pk">Chọn file model có sẵn trên máy</button><button id="sk" hidden>Để sau, dùng luôn</button><p id="st" aria-live="polite"></p><progress id="pg" max="100" value="0" hidden></progress></section>
 <nav id="nav" role="tablist" hidden><button role="tab" id="t1" aria-selected="true">Trò chuyện</button><button role="tab" id="t2" aria-selected="false">Ghi chú</button></nav>
 <section id="chat" hidden><div class="sc" id="log" aria-live="polite"></div><form id="f"><input type="text" id="i" aria-label="Tin nhắn" placeholder="Nhắn gì đó…" autocomplete="off"><button class="p" id="b">Gửi</button></form></section>
 <section id="notes" hidden><div class="sc" id="ns" style="gap:0"></div></section>
@@ -26,7 +26,8 @@ function fill(n,at){if(n.time&&!n.date&&!n.date_text){const[h,m]=n.time.split(':
 if(N.some(n=>n.time&&!n.date&&!n.date_text)){N.forEach(n=>fill(n,new Date(n.created)));A.save(JSON.stringify(N))}
 let hist=[],seq=0;const wait={};
 function onLlm(id,ok,s){const w=wait[id];delete wait[id];if(w)ok?w[0](s):w[1](Error(s))}
-const llm=(messages,max,temp)=>new Promise((r,j)=>{wait[++seq]=[r,j];A.llm(seq,JSON.stringify({messages,max_tokens:max||220,temperature:temp||0,cache_prompt:true,chat_template_kwargs:{enable_thinking:false}}))}).then(s=>{const m=JSON.parse(s).choices[0].message;return((m.content||'')+(m.tool_calls||[]).map(t=>'<tool_call>'+JSON.stringify(t.function)).join('')).trim()});
+const find=t=>new Promise((r,j)=>{wait[++seq]=[r,j];A.find(seq,JSON.stringify(t))}).then(JSON.parse);
+const llm=(messages,max,temp,slot)=>new Promise((r,j)=>{wait[++seq]=[r,j];A.llm(seq,JSON.stringify({messages,id_slot:slot||0,max_tokens:max||220,temperature:temp||0,cache_prompt:true,chat_template_kwargs:{enable_thinking:false}}))}).then(s=>{const m=JSON.parse(s).choices[0].message;return((m.content||'')+(m.tool_calls||[]).map(t=>'<tool_call>'+JSON.stringify(t.function)).join('')).trim()});
 function add(t,c,h){const d=el('div','m '+(c||''));if(h)d.append(el('div','t',h));d.append(document.createTextNode(t));log.append(d);log.scrollTop=1e9;return d}
 const when=n=>[n.time,n.date_text,n.date&&n.date.split('-').reverse().join('/')].filter(Boolean).join(' · ');
 const key=n=>(n.done?'1':'0')+(n.date||'9')+(n.time||'99:99').padStart(5,'0');
@@ -36,7 +37,9 @@ const d=el('div','',n.title);d.append(el('small','',when(n)||'Không có ngày')
 function tab(k){$('chat').hidden=k!=1;$('notes').hidden=k!=2;$('t1').setAttribute('aria-selected',k==1);$('t2').setAttribute('aria-selected',k==2);if(k==2)draw()}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 async function expert(t,btn){btn.disabled=true;const w=add('Đang viết…');try{const o=await llm([{role:'system',content:'Trả lời bằng tiếng Việt, ngắn gọn, có cấu trúc. Nói rõ chỗ không chắc chắn. Không bịa số liệu hay điều luật.'},{role:'user',content:t}],600,.3);w.remove();add(o.replace(/\*\*/g,''),'','Model nhỏ trả lời, dễ sai. Đừng dựa vào cho việc luật, thuế, y tế.')}catch(e){w.remove();add('Lỗi: '+e.message,'err')}btn.disabled=false}
-async function send(t){const now=new Date(),o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
+async function know(t){if(!A.hasKb())return null;const d=Core.useful(Core.rank(t,await find(Core.terms(t)),3,600));if(!d.length)return null;return Core.check(t,d,await llm(Core.ask(t,d),160,0,1))}
+async function send(t){const now=new Date();if(Core.isFact(t)&&!Core.full(t,N,now).length){const k=await know(t);if(k){add(k.answer,'','Theo Wikipedia: '+k.source);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
+const o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
 if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso(now)+'T'+now.toTimeString().slice(0,8),done:false,type:r.type,title:r.title,time:r.time,date_text:r.date_text,date:r.date,raw:r.raw};fill(n,now);N.push(n);keep();const m=add(n.title+(when(n)?'\n'+when(n):''),'','Đã lưu ghi chú');
 if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.split(':').map(Number),at=new Date(y,mo-1,d,h,p);if(at>now){const ok=A.askNotify();m.append(el('div','t',(n.type!='reminder'&&at-now>9e5?'Sẽ báo trước 15 phút':'Sẽ báo lúc '+n.time)+(ok?'':'. Nhớ bấm cho phép thông báo.')))}}
@@ -48,8 +51,10 @@ else{hist.push([t,r.answer]);hist=hist.slice(-3);add(r.answer||'…','',Core.isF
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
 async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();
 try{await llm(Core.messages('chào'),4);w.remove();add('Sẵn sàng sau '+Math.round((Date.now()-t0)/1000)+' giây. Mình chạy ngay trên máy này, không cần mạng.\nThử nhắn "mai 9h họp với khách" hoặc "mai mình có lịch gì".')}catch(e){w.remove();const m=add('Không chạy được model trên '+A.device()+'.\n'+e.message,'err'),b=el('button','','Thử lại');b.onclick=start;m.append(b);return}$('b').disabled=false}
-function onProgress(t,p){$('st').textContent=t+': '+p+'%';$('pg').hidden=false;$('pg').value=p;$('dl').disabled=$('pk').disabled=true}
-function onModel(ok,err){$('dl').disabled=$('pk').disabled=false;$('pg').hidden=true;$('st').textContent=err;$('st').className=err?'err':'';if(ok&&!err)start()}
-if(A.hasModel())start();else{$('setup').hidden=false;const r=+A.ram();$('ram').textContent=A.device()+', RAM '+r+' GB.'+(!A.ok64()?' Máy này chạy Android 32-bit nên không chạy được model.':r<3.5?' RAM có thể không đủ, nên có từ 4 GB.':'');if(!A.ok64()){$('dl').hidden=$('pk').hidden=true;$('ram').className='err'}}
+function onProgress(t,p){$('st').textContent=t+': '+p+'%';$('pg').hidden=false;$('pg').value=p;$('dl').disabled=$('pk').disabled=$('sk').disabled=true}
+function onFile(err){$('dl').disabled=$('pk').disabled=$('sk').disabled=false;$('pg').hidden=true;$('st').textContent=err;$('st').className=err?'err':'';setup();if(!err&&A.hasModel()&&A.hasKb())start()}
+function setup(){const m=A.hasModel();$('hd').textContent=m?'Tải thêm kho kiến thức để trả lời đúng hơn':'Tải một lần, sau đó dùng không cần mạng';$('ds').textContent=(m?'Kho trích từ Wikipedia tiếng Việt, @KBMB@ MB.':'Gồm model 1,28 GB và kho kiến thức @KBMB@ MB.')+' Nên dùng Wi-Fi và giữ app mở. Mất mạng thì bấm lại để tải tiếp.';$('dl').textContent=m?'Tải kho kiến thức':'Tải về';$('pk').hidden=m;$('sk').hidden=!m}
+$('sk').onclick=start;
+if(A.hasModel()&&A.hasKb())start();else{setup();$('setup').hidden=false;const r=+A.ram();$('ram').textContent=A.device()+', RAM '+r+' GB.'+(!A.ok64()?' Máy này chạy Android 32-bit nên không chạy được model.':r<3.5?' RAM có thể không đủ, nên có từ 4 GB.':'');if(!A.ok64()){$('dl').hidden=$('pk').hidden=true;$('ram').className='err'}}
 $('dl').onclick=()=>{onProgress('Đang kết nối',0);A.getModel()};$('pk').onclick=()=>A.pick();
 </script></html>

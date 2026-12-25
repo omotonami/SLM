@@ -43,4 +43,22 @@ function search(t,notes,today){const low=strip(t).toLowerCase(),d=parse(t,today)
  if(kw.length&&out.length){const top=Math.max(...out.map(x=>x[0]));out=out.filter(x=>x[0]>=Math.max(1,top*.6))}
  const k=n=>(n.date||'9')+(n.time||'99:99').padStart(5,'0');out.sort((a,b)=>b[0]-a[0]||(k(a[1])<k(b[1])?-1:1));return out.slice(0,12).map(x=>x[1])}
 const full=(t,notes,today)=>{const kw=[...new Set(words(t).filter(w=>!STOP.has(w)&&w.length>1))];return t.length<70&&kw.length>1?search(t,notes,today).filter(n=>{const s=new Set(words(n.raw));return kw.every(w=>s.has(w))}):[]};
-const X={strip,parse,interpret,note,messages,isFact,search,full,iso};if(typeof module!='undefined')module.exports=X;else g.Core=X})(typeof window!='undefined'?window:globalThis);
+// ---- Kho kiến thức (kb.py) ----
+const KS=new Set(D.kbstop),KS0=new Set(D.kbstop.map(x=>strip(x).toLowerCase())),TR=new RegExp('(?<!q)(?:'+Object.keys(D.tone).join('|')+')(?![\\p{L}\\p{N}_])','gu');
+const norm=s=>s.normalize('NFC').toLowerCase().replace(TR,m=>D.tone[m]),tok=s=>norm(s).match(/[\p{L}\p{N}_]+/gu)||[],plain=s=>strip(s).toLowerCase(),uq=a=>[...new Set(a)];
+function terms(q){const w=tok(plain(q)),k=w.filter(x=>!KS0.has(x)),kw=k.length?k:w,b=[];for(let i=1;i<w.length;i++)if(!(KS0.has(w[i-1])&&KS0.has(w[i])))b.push(w[i-1]+' '+w[i]);return uq(kw.concat(b)).slice(0,24)}
+function snip(t,ks,f,n){const L=[...t];if(L.length<=n)return t;const S=t.split(/(?<=[.!?;]) /),len=S.map(x=>[...x].length);let best=[-1,0,0];
+ for(let i=0;i<S.length;i++){let l=0,j=i;while(j<S.length&&(l+len[j]<=n||j==i)){l+=len[j]+1;j++}const ws=new Set(tok(f(S.slice(i,j).join(' ')))),c=ks.filter(w=>ws.has(w)).length;if(c>best[0])best=[c,i,j]}
+ return[...S.slice(best[1],best[2]).join(' ')].slice(0,n).join('')}
+function rank(q,docs,k,n){q=norm(q);let kw=tok(q).filter(w=>!KS.has(w));if(!kw.length)kw=tok(q);const f=plain(q)===q?plain:norm,big=uq(kw.slice(1).map((w,i)=>kw[i]+' '+w)),ks=uq(kw),K=new Set(ks),out=[];
+ for(const d of docs){const words=tok(f(d.title+' '+d.body)),ws=new Set(words),flat=' '+words.join(' ')+' ',tw=tok(f(d.title).replace(/\(.*?\)/g,'')).filter(w=>!KS.has(w));
+  let s=2*ks.filter(w=>ws.has(w)).length/Math.max(1,ks.length)+(big.length?1.5*big.filter(g=>flat.includes(' '+g+' ')).length/big.length:0);
+  if(tw.length)s+=1.6*tw.filter(w=>K.has(w)).length/tw.length*Math.min(1,tw.length/Math.max(1,ks.length)+.4);out.push([Math.round((s+.12*Math.log1p(d.links)+(d.part==0?.25:0))*1e6)/1e6,d])}
+ out.sort((a,b)=>b[0]-a[0]||a[1].id-b[1].id);const res=[],seen={};for(const[s,d]of out){if((seen[d.title]||0)>=2)continue;seen[d.title]=(seen[d.title]||0)+1;res.push({score:s,title:d.title,text:snip(d.body,ks,f,n)});if(res.length==k)break}return res}
+const useful=docs=>docs.filter(d=>d.score>=1.8);
+const ask=(q,docs)=>[{role:'system',content:D.kbsys},{role:'user',content:'Tài liệu:\n'+docs.map((d,i)=>'['+(i+1)+'] '+d.title+'\n'+d.text).join('\n\n')+'\n\nCâu hỏi: '+q}];
+function check(q,docs,o){if(!o||/không có|không (?:chứa|đề cập|cung cấp|nêu|tìm thấy)|tài liệu/iu.test(o))return null;o=o.replace(/\s*\[\d\]|\*\*/g,'').trim();const Q=new Set(tok(q)),aw=uq(tok(o)).filter(w=>!Q.has(w)&&!KS.has(w));
+ let best=null,b=-1;for(const d of docs){const s=new Set(tok(d.title+' '+d.text)),c=aw.filter(w=>s.has(w)).length;if(c>b){b=c;best=d}}
+ const src=docs.map(d=>d.text).join(' ')+q;if((o.match(/\d+/g)||[]).some(n=>!src.includes(n)))return null;const have=new Set(tok(src+' '+docs.map(d=>d.title).join(' ')));
+ if((o.normalize('NFC').match(/(?<=\s)\p{Lu}[\p{L}\p{N}_]*/gu)||[]).some(w=>!have.has(tok(w)[0])))return null;return{answer:o,source:best.title}}
+const X={terms,rank,useful,ask,check,strip,parse,interpret,note,messages,isFact,search,full,iso};if(typeof module!='undefined')module.exports=X;else g.Core=X})(typeof window!='undefined'?window:globalThis);

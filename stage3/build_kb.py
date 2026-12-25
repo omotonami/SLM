@@ -75,7 +75,7 @@ def pack(ids, val):
 def main(files):
     import numpy as np, kb
     from array import array
-    TOP = int(os.environ.get("SLM_KB_TOP", 130000)); local = bool(files)
+    TOP = int(os.environ.get("SLM_KB_TOP", 260000)); local = bool(files)
     if not local:
         print("Đang tìm bản Wikipedia tiếng Việt mới nhất...", flush=True)
         try: files = discover()
