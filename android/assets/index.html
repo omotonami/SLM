@@ -110,7 +110,7 @@ const local=async t=>A.hasKb()?read(t,await find(Core.terms(t)),'Wikipedia trong
 const know=async t=>await local(t)||await online(t).catch(()=>null);
 function show(k){return add(k.answer,'','Theo '+k.src+': '+k.source)}
 async function send(raw){const t=Web.fix(raw),r=await quick(t);if(r!==undefined)return r;
-const u=await understand(raw,t).catch(()=>null);if(u&&u.text!=raw){add('Hiểu là: '+u.text,'t');const f=Web.fix(u.text),q=await quick(f);if(q!==undefined)return q;return talk(u.text,f,new Date())}
+const u=await understand(raw,t).catch(()=>null);if(u&&u.text!=raw){add('Hiểu là: '+u.text,'t');const f=Web.fix(u.text);if(/(?:^|\s)nó(?![\p{L}])/iu.test(f)&&Core.isFact(f))return add('"Nó" là cái gì? Nhắn rõ tên giúp mình.');const q=await quick(f);if(q!==undefined)return q;return talk(u.text,f,new Date())}
 last=null;return talk(raw,t,new Date())}
 // việc nhận ra được ngay, không cần model
 async function quick(t){const now=new Date();{const k=Web.clock(t,now);if(k){last=null;return add(k)}}
@@ -120,8 +120,10 @@ if(Web.req(t)){waitPlace=null;return doit(t,false)}
 const c={last,place:waitPlace},p=Web.plan(t,c);waitPlace=null;
 if(p){if(p.k=='none')return add('Bạn muốn tra câu gì? Nhắn cả câu giúp mình.');last=p.q;if(p.k=='btn')return google(add('Câu này có chuyện riêng của bạn nên mình không tự gửi lên mạng. Bấm nút nếu vẫn muốn tìm.'),p.q);await web(p.k,p.q,now);return null}
 return undefined}
+function notesOut(L,K){if(K.length)add(K.join('\n'),'','Trong lịch của máy');if(K.length&&!L.length)return null;return add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn')}
 async function talk(t,fx,now){
 const pv=Web.priv(fx)||Core.secret(t),ask=!pv&&!Core.full(t,N,now).length;
+if(Core.secret(t)&&!Core.plainNote(t)&&!Web.req(fx)){const L=Core.search(t,N,now);return notesOut(L,await phoneCal(fx,now))}
 if(Web.self(fx))return add('Mình là SLM Việt, trợ lý chạy ngay trên máy này. Mình ghi chú, nhắc việc, xem thời tiết, đọc tin, tìm chỗ mua, tính tiền, soạn mail và tin nhắn, gọi điện, mở app, và tra mạng rồi trả lời kèm nguồn.');
 // câu gõ không dấu: để model viết lại câu tìm kiếm có dấu trước
 const bare=Core.strip(t)===t&&fx===Web.fix(t)&&fx.split(' ').length>1;if(Core.isFact(fx)&&ask&&!bare&&await research(fx,fx))return;
@@ -132,7 +134,7 @@ if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso
 if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.split(':').map(Number),at=new Date(y,mo-1,d,h,p);if(at>now){const ok=A.askNotify();m.append(el('div','t',(n.type!='reminder'&&at-now>9e5?'Sẽ báo trước 15 phút':'Sẽ báo lúc '+n.time)+(ok?'':'. Nhớ bấm cho phép thông báo.')))}}
 
 if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
-else if(r.route=='search'){const L=r.hits||Core.search(t,N,now),K=await phoneCal(fx,now);if(K.length)add(K.join('\n'),'','Trong lịch của máy');if(K.length&&!L.length)return;const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length&&!pv)google(m,t)}
+else if(r.route=='search'){const L=r.hits||Core.search(t,N,now),m=notesOut(L,await phoneCal(fx,now));if(!L.length&&!pv&&m)google(m,t)}
 else if(r.route=='web'||r.route=='expert'){const q=r.query||fx;if(pv||!await research(bare?q:t,q)){const m=await doit(t,true);if(pv&&netOn())btn(m,'Tra mạng câu này',b=>{b.disabled=true;research(t,q)})}}
 else if(Web.punt(r.answer)||Web.echo(t,r.answer)){if(Web.open(fx)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
 else{last=t;const F=Core.isFact(t)||Web.unsure(t);if(F&&ask&&await research(t,fx))return;if(F&&HEALTH.test(t))return nosrc(t);if(Core.isFact(fx))return google(add('Chưa tìm được nguồn cho câu này nên mình không đoán.'),fx);hist.push([t,r.answer]);hist=hist.slice(-3);const m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
