@@ -11,7 +11,6 @@ public class Alarms extends BroadcastReceiver {
 
   static synchronized void sync(Context c) {
     AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); SharedPreferences sp = c.getSharedPreferences("hen", 0);
-    for (String s : sp.getStringSet("ids", new HashSet<String>())) am.cancel(pi(c, Integer.parseInt(s), "", ""));
     Set<String> ids = new HashSet<String>(); JSONArray a = notes(c); long now = System.currentTimeMillis();
     for (int i = 0; i < a.length(); i++) try {
       JSONObject n = a.getJSONObject(i); if (n.optBoolean("done") || n.isNull("date") || n.isNull("time")) continue;
@@ -22,7 +21,9 @@ public class Alarms extends BroadcastReceiver {
       try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); } catch (SecurityException e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p); }
       ids.add("" + id);
     } catch (Exception e) { /* bỏ qua ghi chú lỗi, vẫn hẹn các ghi chú khác */ }
-    sp.edit().putStringSet("ids", ids).apply();
+    // Đặt lời nhắc mới trước (tự ghi đè cái cũ cùng số), rồi mới hủy cái không còn dùng: app bị tắt giữa chừng cũng không mất lời nhắc
+    for (String s : sp.getStringSet("ids", new HashSet<String>())) if (!ids.contains(s)) am.cancel(pi(c, Integer.parseInt(s), "", ""));
+    sp.edit().putStringSet("ids", ids).commit(); android.util.Log.i("slm", "da hen " + ids);
   }
   /** Kênh thông báo (API 26) gọi qua reflection vì SDK dựng app là API 23. */
   static void channel(Context c) { try { Class<?> k = Class.forName("android.app.NotificationChannel"); Object o = k.getConstructor(String.class, CharSequence.class, int.class).newInstance(CH, "Nhắc việc", 4); k.getMethod("enableVibration", boolean.class).invoke(o, true); NotificationManager.class.getMethod("createNotificationChannel", k).invoke(c.getSystemService(Context.NOTIFICATION_SERVICE), o); } catch (Exception e) { android.util.Log.e("slm", "channel", e); } }
