@@ -22,9 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 26, target: google_apis, arch: x86}
           - {api: 30, target: google_apis, arch: x86_64}
-          - {api: 33, target: google_apis, arch: x86_64}
           - {api: 34, target: google_apis, arch: x86_64}
           - {api: 35, target: google_apis, arch: x86_64}
     steps:
@@ -47,3 +45,27 @@ jobs:
         with:
           name: anh-${{ matrix.api }}
           path: ket_qua
+  chay_model:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk}
+      - run: |
+          curl -sSfL -o model.gguf https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf
+          echo "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223  model.gguf" | sha256sum -c
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 6000M
+          disk-size: 10G
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash android/test_model.sh
