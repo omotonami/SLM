@@ -58,7 +58,7 @@ async function food(t,q){const w0=add('Đang tìm quán…');try{const at=await 
 const w=await Life.today(at,get).catch(()=>null),L=await Life.places(q,at,w,new Date(),get);
 const head=(w?Life.sky(w,at)+'. ':'')+(q.dish||q.cafe?'':(w&&(w.now<=22||w.rain>=50)?'Hợp món nóng. ':'')+'Món nên thử: '+Life.dishes(at,w).join(', ')+'.');
 if(!L.length){const m=add((head?head+'\n':'')+'Chưa có quán '+(q.dish||'')+' nào trong dữ liệu quanh đây.','');btn(m,'Tìm trên Bản đồ',()=>A.open(Web.map((q.dish||'quán ăn ngon')+' '+(at.wide?at.name:'gần đây'))));return m}
-const m=add((head?head+'\n':'')+(at.wide?'Quán ở '+at.name+':':'Quán gần bạn:'),'','Quán lấy từ OpenStreetMap');for(const x of L)link(m,x.name,[x.dish,x.far,x.addr,x.open&&'mở '+x.open].filter(Boolean).join(' · '),x.url);
+const m=add((head?head+'\n':'')+(at.wide?'Quán ở '+at.name+':':'Quán gần bạn:'),'','Quán lấy từ OpenStreetMap');for(const x of L)link(m,x.name,[x.dish,x.far,x.addr,x.open].filter(Boolean).join(' · '),x.url);
 m.append(el('div','t','Nguồn này không có điểm đánh giá. Bấm vào quán để xem đánh giá và giờ mở cửa trên Google Maps.'));last=null;hist.push([t,'Gợi ý quán: '+L.map(x=>x.name).join(', ')]);hist=hist.slice(-3);
 if(tav())await research('Quán '+(q.dish||'ăn')+' ngon được khen ở '+(at.name||'đây'),'quán '+(q.dish||'ăn')+' ngon '+(at.name||''));return m}finally{w0.remove()}}
 let waitFood=null;
