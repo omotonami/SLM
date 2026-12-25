@@ -6,7 +6,7 @@ T = datetime.date(2026, 12, 25)
 P = [r["prompt"] for f in ("eval_v2", "eval_final") for r in json.load(open(f"{H}/../stage3/{f}.json"))] + [q for q, _ in eval_kb.Q]
 P += [json.loads(l)["messages"][0]["content"] for l in open(H + "/../stage2/data/train.jsonl")][:3000]
 P += ["gặp Mai lúc 10h", "12h đêm nay xem bóng đá", "11 giờ đêm thứ bảy", "30/2 họp", "29/2 họp", "31 tháng 12 tiệc 🎉 8h tối", "nhớ 😀 mai 7h kém 5 chạy", "CN tuần sau 9:05 lễ", "note", "", "Thứ 2 tới 7g30 tối họp", "tuần này tao bận gì", "tháng này có gì", "hôm qua mình note gì"]
-O = ['<tool_call>{"name":"search_notes","arguments":{"query":"x y"}}', '<tool_call>{"name":"ask_expert"', '{"type":"event","title":"x"}', '"Chào **bạn**"']
+O = ['<tool_call>{"name":"search_notes","arguments":{"query":"x y"}}', '<tool_call>{"name":"ask_expert"', '<tool_call>{"name":"search_web","arguments":{"query":"x y"}}', '{"type":"event","title":"x"}', '"Chào **bạn**"']
 notes = [{**{k: v for k, v in c.note(p, T).items() if k != "route"}, "id": i, "done": i % 5 == 0, "created": f"2026-12-2{i%6}T10:00:00"} for i, p in enumerate(P[:12] + P[144:164])]
 py = [[c.interpret(p, o, T) for o in O] + [kb.is_fact(p), [n["id"] for n in slm_app.search(p, notes, T)] if p else []] for p in P]
 js = subprocess.run(["node", "-e", """

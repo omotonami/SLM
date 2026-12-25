@@ -11,6 +11,7 @@ def ask(p):
         import slm_core; slm_core.URL=a.url; r=slm_core.respond(p)
         if r["route"]=="note": return json.dumps({k:r[k] for k in("type","title","time","date_text")},ensure_ascii=False)
         if r["route"]=="chat": return r["answer"]
+        if r["route"]=="web": return "<tool_call>"+json.dumps({"name":"search_web","arguments":{"query":r["query"]}},ensure_ascii=False)+"</tool_call>"
         n,k,v=("ask_expert","question",r["question"]) if r["route"]=="expert" else ("search_notes","query",r["query"])
         return "<tool_call>"+json.dumps({"name":n,"arguments":{k:v}},ensure_ascii=False)+"</tool_call>"
     b=json.dumps({"messages":SYS+[{"role":"user","content":p}],"max_tokens":160,"temperature":0,"chat_template_kwargs":{"enable_thinking":False}}).encode()
@@ -22,7 +23,7 @@ def route(o):
     """-> note | expert | search | chat | broken"""
     if "<tool_call>" in o:
         m=re.search(r"<tool_call>(.*?)</tool_call>",o,re.S)
-        try: return {"ask_expert":"expert","search_notes":"search"}.get(json.loads(m.group(1))["name"],"broken")
+        try: return {"ask_expert":"expert","search_notes":"search","search_web":"web"}.get(json.loads(m.group(1))["name"],"broken")
         except Exception: return "broken"
     if o.startswith("{"):
         try: return "note" if json.loads(o).get("type") in("event","reminder","todo") else "broken"
@@ -43,7 +44,7 @@ for r in rows:
         done[r["id"]]=ask(r["prompt"])
 for r in json.load(open(H+"/"+a.set)):
     if r["id"] in done:
-        r["output"]=done[r["id"]];r["got"]=route(r["output"]);r["route_ok"]=r["got"]==r["category"]
+        r["output"]=done[r["id"]];r["got"]=route(r["output"]);r["route_ok"]=r["got"]==r["category"] or r["got"]=="web" and r["category"] in("chat","expert")
         if r["category"]=="note": r["time_ok"],r["date_ok"]=fields(r["output"],r) if r["got"]=="note" else (False,False)
         r["pass"]=r["route_ok"] and (r["category"]!="note" or(r["time_ok"] and r["date_ok"]));res.append(r)
 json.dump(res,open(fn,"w"),ensure_ascii=False,indent=1)

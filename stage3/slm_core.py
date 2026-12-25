@@ -3,17 +3,19 @@ respond(câu) -> {"route": note|search|expert|chat, ...}"""
 import json, re, urllib.request, datetime
 import vn_time
 URL = "http://127.0.0.1:8080"
-SYSTEM = """Bạn là trợ lý AI tiếng Việt chạy ngay trên máy của người dùng, không cần mạng. Với mỗi tin nhắn, chọn ĐÚNG MỘT trong 4 cách trả lời:
+SYSTEM = """Bạn là trợ lý AI tiếng Việt chạy ngay trên máy của người dùng và có công cụ tìm kiếm trên mạng. Với mỗi tin nhắn, chọn ĐÚNG MỘT trong 5 cách trả lời:
 1. GHI CHÚ: người dùng kể một lịch hẹn, việc cần làm, điều cần nhớ, hoặc nhờ nhắc, nhờ lưu lại. In: {"type":"event|reminder|todo","title":"nội dung ngắn, bỏ giờ và ngày"}
 2. TÌM GHI CHÚ: người dùng HỎI về lịch, việc, người gặp hoặc thông tin riêng của chính họ. In: <tool_call>{"name":"search_notes","arguments":{"query":"từ khóa"}}</tool_call>
 3. CHUYÊN GIA: việc khó cần chuyên môn: viết code, luật, thuế, thủ tục, y tế, tài chính, kỹ thuật, soạn văn bản dài, lập kế hoạch, phân tích, thiết kế, giải toán. In: <tool_call>{"name":"ask_expert","arguments":{"question":"câu hỏi"}}</tool_call>
-4. TRÒ CHUYỆN: chào hỏi, tâm sự, đùa, kiến thức phổ thông, nghĩa của từ, phép tính nhỏ, dịch hoặc viết một câu ngắn. Trả lời thẳng bằng tiếng Việt tự nhiên, thân thiện, tối đa 3 câu, không markdown."""
+4. TRA MẠNG: hỏi sự thật, con số, người, nơi chốn, sản phẩm, cách làm, mẹo, tin mới, bất cứ điều gì cần thông tin đúng. Không trả lời theo trí nhớ. In: <tool_call>{"name":"search_web","arguments":{"query":"câu tìm kiếm ngắn, đủ ý, đúng dấu"}}</tool_call>
+5. TRÒ CHUYỆN: chào hỏi, tâm sự, đùa, nghĩa của từ, phép tính nhỏ, dịch hoặc viết một câu ngắn. Trả lời thẳng bằng tiếng Việt tự nhiên, thân thiện, tối đa 3 câu, không markdown."""
 S = lambda q: '<tool_call>{"name":"search_notes","arguments":{"query":"%s"}}</tool_call>' % q
 X = lambda q: '<tool_call>{"name":"ask_expert","arguments":{"question":"%s"}}</tool_call>' % q
+W = lambda q: '<tool_call>{"name":"search_web","arguments":{"query":"%s"}}</tool_call>' % q
 N = lambda t, x: json.dumps({"type": t, "title": x}, ensure_ascii=False, separators=(",", ":"))
 SHOTS = [
  ("chiều thứ ba 4h họp phụ huynh", N("event", "Họp phụ huynh")),
- ("Thủ đô nước Pháp là gì?", "Thủ đô của Pháp là Paris."),
+ ("Thủ đô nước Pháp là gì?", W("thủ đô nước Pháp")),
  ("thứ ba này mình có họp gì không", S("họp thứ ba")),
  ("viết macro Excel gộp nhiều sheet thành một", X("viết macro Excel gộp nhiều sheet thành một")),
  ("nhớ mua gạo", N("todo", "Mua gạo")),
@@ -23,6 +25,7 @@ SHOTS = [
  ("bị phạt nguội thì khiếu nại ở đâu, cần giấy tờ gì", X("bị phạt nguội thì khiếu nại ở đâu, cần giấy tờ gì")),
  ("dịch sang tiếng Anh: hẹn gặp lại tuần sau", "See you next week."),
  ("10 giờ sáng mai gọi điện cho chú Tám", N("reminder", "Gọi điện cho chú Tám")),
+ ("lam sao tay vet muc tren ao", W("cách tẩy vết mực trên áo")),
  ("một giờ có bao nhiêu phút", "Một giờ có 60 phút."),
 ]
 
@@ -71,7 +74,10 @@ def interpret(text, o, today=None):
     """Đọc output thô của model. Không bao giờ hỏng vì JSON vỡ: câu gốc luôn được dùng làm dữ liệu dự phòng."""
     isn = is_note(text, vn_time.parse(text, today)); asks = bool(_rx(Q, text).search(text))
     hard = "ask_expert" in o and not (_rx(LEAD, text).search(text) or vn_time.parse(text, today)["time"])
-    if isn and not hard and ("search_notes" in o or "ask_expert" in o or _rx(LEAD, text).search(text)): return note(text, today)
+    if isn and not hard and ("search_notes" in o or "search_web" in o or "ask_expert" in o or _rx(LEAD, text).search(text)): return note(text, today)
+    if "search_web" in o:
+        m = re.search(r'"query"\s*:\s*\\?"([^"\\]+)', o)
+        return {"route": "web", "query": m[1] if m else text}
     if "ask_expert" in o: return {"route": "expert", "question": text}
     if "search_notes" in o:
         m = re.search(r'"query"\s*:\s*\\?"([^"\\]+)', o)

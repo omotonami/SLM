@@ -22,6 +22,7 @@ button{font:inherit;border-radius:10px;border:1px solid var(--line);background:v
 <section id="cfg" hidden><div class="sc">
 <label class="row"><span>Tìm trên mạng<small>Thời tiết, tin tức, mua sắm, kiến thức. Chỉ gửi câu hỏi loại này đi. Ghi chú và trò chuyện luôn ở trong máy.</small></span><input type="checkbox" id="net"></label>
 <label class="row"><span>Nơi bạn ở<small>Để hỏi "mai có mưa không"</small></span><input type="text" id="plc" placeholder="Đà Nẵng"></label>
+<label class="row"><span>Khóa tìm kiếm Tavily<small id="tvs"></small></span><input type="text" id="tv" autocomplete="off" placeholder="tvly-…"></label>
 <div class="row"><span>Kho Wikipedia trong máy<small id="kbs"></small></span><button id="kbb"></button></div><p id="kbp" class="t" aria-live="polite"></p>
 <p class="t" id="ver"></p></div></section>
 <script src="data.js"></script><script src="core.js"></script><script src="web.js"></script>
@@ -42,19 +43,27 @@ function draw(){$('ns').replaceChildren(...(N.length?[...N].sort((a,b)=>key(a)<k
 const d=el('div','',n.title);d.append(el('small','',when(n)||'Không có ngày'));const x=el('button','','Xóa');x.setAttribute('aria-label','Xóa: '+n.title);x.onclick=()=>{N=N.filter(m=>m!==n);keep()};e.append(c,d,x);return e}):[el('p','','Chưa có ghi chú nào. Thử nhắn "mai 9h họp với khách".')]))}
 function tab(k){['chat','notes','cfg'].forEach((x,i)=>{$(x).hidden=k!=i+1;$('t'+(i+1)).setAttribute('aria-selected',k==i+1)});if(k==2)draw();if(k==3)cfg()}
 [1,2,3].forEach(k=>$('t'+k).onclick=()=>tab(k));
-function cfg(){$('net').checked=A.pref('net')!='off';$('plc').value=A.pref('place');const h=A.hasKb();$('kbs').textContent=h?'Đã có. Tra được kiến thức khi mất mạng.':'Không bắt buộc. Tải @KBMB@ MB để tra kiến thức khi mất mạng.';$('kbb').textContent=h?'Xóa':'Tải';$('ver').textContent=A.device()}
+function cfg(){$('net').checked=A.pref('net')!='off';$('plc').value=A.pref('place');$('tv').value=A.pref('tavily');$('tvs').textContent=A.pref('tavily')?'Đang tìm trên toàn internet.':'Chưa có: chỉ tìm được Wikipedia và tin tức. Lấy miễn phí ở tavily.com.';const h=A.hasKb();$('kbs').textContent=h?'Đã có. Tra được kiến thức khi mất mạng.':'Không bắt buộc. Tải @KBMB@ MB để tra kiến thức khi mất mạng.';$('kbb').textContent=h?'Xóa':'Tải';$('ver').textContent=A.device()}
 $('net').onchange=e=>A.setPref('net',e.target.checked?'on':'off');$('plc').onchange=e=>A.setPref('place',e.target.value.trim());
+$('tv').onchange=e=>{A.setPref('tavily',e.target.value.trim());cfg()};
 $('kbb').onclick=()=>{if(A.hasKb()){A.dropKb();cfg()}else{$('kbb').disabled=true;$('kbp').textContent='Đang kết nối…';A.getKb()}};
 function onToast(t){add(t,'err')}
 const netOn=()=>A.pref('net')!='off',get=u=>new Promise((r,j)=>{wait[++seq]=[r,j];A.get(seq,u)});
 function btn(m,t,f){const b=el('button','',t);b.onclick=()=>f(b);m.append(b);return b}
 const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com/search?q='+encodeURIComponent(q)));
 function shop(t){const s=Web.shop(t);if(!s)return add('Bạn muốn mua gì? Nhắn ví dụ "tìm mua tai nghe dưới 500k".');const m=add(s.q[0].toUpperCase()+s.q.slice(1)+(s.max?'\nTối đa '+s.vnd:''),'','Tìm chỗ mua, bấm để xem giá thật');for(const[n,u]of s.links)btn(m,n,()=>A.open(u));return m}
-async function learn(t){const q=Web.learn(t),a=await know(/là gì|là ai/i.test(q)?q:q+' là gì');return a?google(show(a),q):google(add('Chưa tìm được bài phù hợp'+(netOn()&&A.online()?'.':', và đang không dùng mạng.')),q)}
+const tav=()=>A.pref('tavily')?q=>new Promise((r,j)=>{wait[++seq]=[r,j];A.search(seq,q)}):null;
+// Tìm, đọc, rồi trả lời kèm nguồn. Trả về null nếu không có nguồn nào.
+async function research(t,q){if(!netOn()||!A.online())return null;const w=add('Đang tìm: '+q);let D=[];try{D=Core.pick(q,await Web.find(q,new Date(),get,tav()))}catch(e){}
+if(!D.length){w.remove();return null}w.textContent='Đang đọc '+D.length+' nguồn…';let a=null;try{a=Core.ground(t,D,await llm(Core.webAsk(t,D),260,0,1))}finally{w.remove()}
+const m=add(a||'Mình đã đọc '+D.length+' nguồn nhưng chưa thấy câu trả lời rõ. Mở nguồn gần nhất:','',a?'Tổng hợp từ mạng':'');D.forEach((d,i)=>{const b=btn(m,'',()=>A.open(d.url));b.className='ln';b.textContent='['+(i+1)+'] '+d.title;b.append(el('small','',d.site))});
+if(Web.find.err){m.append(el('div','t','Tavily lỗi ('+Web.find.err+'), đang dùng nguồn dự phòng.'));Web.find.err=''}
+last=t;if(a){hist.push([t,a.replace(/ ?\[\d\]/g,'').slice(0,400)]);hist=hist.slice(-3)}return m}
+async function learn(t){{const q=Web.learn(t),m=await research(q+' là gì, có gì đáng chú ý',q);if(m)return m}const q=Web.learn(t),a=await know(/là gì|là ai/i.test(q)?q:q+' là gì');return a?google(show(a),q):google(add('Chưa tìm được bài phù hợp'+(netOn()&&A.online()?'.':', và đang không dùng mạng.')),q)}
 async function web(k,t,now){if(k=='learn')return learn(t);const q=Web.clean(t);if(!netOn())return add('Bạn đang tắt tìm trên mạng. Bật lại trong Cài đặt.');if(!A.online())return add('Đang không có mạng nên chưa tra được.');
 try{if(k=='weather'){const r=await Web.weather(t,A.pref('place'),now,get);if(r.need){waitPlace=t;return add('Bạn ở đâu? Nhắn tên nơi đó, ví dụ "Đà Nẵng", mình sẽ nhớ cho lần sau.')};if(r.place&&!A.pref('place'))A.setPref('place',r.place);return add(r.text,'',r.src)}
-if(k=='web'){const a=Core.isFact(q)&&await online(q);return a?google(show(a),q):google(add('Mình mới đọc được tin tức, thời tiết và Wikipedia, chưa đọc được các trang web khác. Bấm nút để tìm câu này.'),q)}
-if(k=='shop')return shop(t);if(k=='map'){const m=add(q[0].toUpperCase()+q.slice(1),'','Tìm trên bản đồ');btn(m,'Mở Bản đồ',()=>A.open(Web.map(t)));return m}
+if(k=='web'){{const m=await research(q,q);if(m)return m}const a=Core.isFact(q)&&await online(q);return a?google(show(a),q):google(add('Không tìm được nguồn nào cho câu này.'),q)}
+if(k=='shop'){const s=Web.shop(t);if(s&&tav())await research('Nên mua '+s.q+(s.max?' dưới '+s.vnd:'')+' loại nào, giá bao nhiêu',s.q+' giá'+(s.max?' dưới '+s.vnd:'')+' nên mua');return shop(t)}if(k=='map'){const m=add(q[0].toUpperCase()+q.slice(1),'','Tìm trên bản đồ');btn(m,'Mở Bản đồ',()=>A.open(Web.map(t)));return m}
 if(k=='news'){const D=await Web.digest(t,now,get);if(D.length){const m=add('','','Điểm tin, bấm để đọc cả bài');for(const n of D){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.append(el('b','',n.title),el('span','sum',n.sum),el('small','',n.source+', '+n.ago))}return m}}
 const L=await Web.news(t,now,get);if(!L.length)return google(add('Không có tin nào khớp.'),q);const m=add('','','Tin trên mạng, bấm để đọc');for(const n of L){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.textContent=n.title;b.append(el('small','',n.source+', '+n.ago))}google(m,q)}
 catch(e){google(add('Không lấy được từ mạng ('+e.message+').','err'),q)}}
@@ -72,6 +81,8 @@ const c={last,place:waitPlace},p=Web.plan(t,c);waitPlace=null;
 if(p){if(p.k=='none')return add('Bạn muốn tra câu gì? Nhắn cả câu giúp mình.');last=p.q;if(p.k=='btn')return google(add('Câu này có chuyện riêng của bạn nên mình không tự gửi lên mạng. Bấm nút nếu vẫn muốn tìm.'),p.q);await web(p.k,p.q,now);return}
 last=null;return talk(raw,t,now)}
 async function talk(t,fx,now){
+const pv=Web.priv(fx),ask=!pv&&!Core.full(t,N,now).length;
+if(Core.isFact(fx)&&ask&&await research(fx,fx))return;
 if(Core.isFact(fx)&&!Core.full(t,N,now).length){const k=await know(fx);if(k){last=t;show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
 const o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
@@ -80,9 +91,9 @@ if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.spli
 
 if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
 else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length)google(m,t)}
-else if(r.route=='expert')await doit(t,true)
+else if(r.route=='web'||r.route=='expert'){const q=r.query||fx;if(pv||!await research(t,q)){const m=await doit(t,true);if(pv&&netOn())btn(m,'Tra mạng câu này',b=>{b.disabled=true;research(t,q)})}}
 else if(Web.punt(r.answer)||Web.echo(t,r.answer)){if(Web.open(fx)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
-else{last=t;hist.push([t,r.answer]);hist=hist.slice(-3);const F=Core.isFact(t)||Web.unsure(t),m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
+else{last=t;const F=Core.isFact(t)||Web.unsure(t);if(F&&ask&&await research(t,fx))return;hist.push([t,r.answer]);hist=hist.slice(-3);const m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
 async function start(){$('setup').hidden=true;$('nav').hidden=false;tab(1);log.replaceChildren();$('b').disabled=true;const w=add('Đang nạp model, lần đầu có thể mất một phút…');const t0=Date.now();
 try{await llm(Core.messages('chào'),4);w.remove();add('Sẵn sàng sau '+Math.round((Date.now()-t0)/1000)+' giây. Mình chạy ngay trên máy này, không cần mạng.\nThử nhắn "mai 9h họp với khách" "tin tức hôm nay" hoặc "tìm mua tai nghe dưới 500k".')}catch(e){w.remove();const m=add('Không chạy được model trên '+A.device()+'.\n'+e.message,'err'),b=el('button','','Thử lại');b.onclick=start;m.append(b);return}$('b').disabled=false}
