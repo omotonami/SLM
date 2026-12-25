@@ -8,6 +8,7 @@ public class Main extends Activity {
   static final String URL_ = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf";
   static final String SHA = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"; static final long SIZE = 1280835840L; static final int PORT = 18090;
   static final String KB_URL = "https://github.com/omotonami/SLM/releases/download/kho-@KBTAG@/kho_kien_thuc.db", KB_SHA = "@KBSHA@"; static final long KB_SIZE = @KBSIZE@L;
+  static final Set<String> HOSTS = new HashSet<String>(Arrays.asList("vi.wikipedia.org", "news.google.com", "api.open-meteo.com", "geocoding-api.open-meteo.com"));
   SQLiteDatabase kb;
   WebView web; File dir, model; volatile java.lang.Process proc; volatile boolean busy; final ExecutorService io = Executors.newCachedThreadPool(); final Object lock = new Object();
 
@@ -90,15 +91,24 @@ public class Main extends Activity {
 
   class Api {
     @JavascriptInterface public boolean hasModel() { return model.exists() && model.length() == SIZE; }
-    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.5"; }
+    @JavascriptInterface public String device() { return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", " + (Build.SUPPORTED_64_BIT_ABIS.length > 0 ? "64-bit" : "32-bit") + ", app 0.6"; }
     @JavascriptInterface public boolean ok64() { return Build.SUPPORTED_64_BIT_ABIS.length > 0; }
     @JavascriptInterface public boolean hasKb() { return kbReady(); }
     @JavascriptInterface public void find(final int id, final String terms) { io.execute(new Runnable() { public void run() { try { js("onLlm", id, true, Main.find(kb(), terms, 120)); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } } }); }
     @JavascriptInterface public String ram() { ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo(); ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m); return String.format(Locale.US, "%.1f", m.totalMem / 1e9); }
-    @JavascriptInterface public void getModel() { job(new Callable<Void>() { public Void call() throws Exception { 
-      if (!hasModel()) { File p = new File(dir, "model.part"); download(URL_, p, SIZE, "model (1/2)"); finish(p, model, SIZE, SHA, BAD); }
-      if (!kbReady()) { File p = new File(dir, "kho-" + KB_SHA.substring(0, 12) + ".part"); download(KB_URL, p, KB_SIZE, "kho kiến thức (2/2)"); finish(p, kbFile(), KB_SIZE, KB_SHA, "File kho kiến thức bị hỏng, bấm lại để tải lại."); File[] old = dir.listFiles(); if (old != null) for (File f : old) if (f.getName().startsWith("kho-") && !f.equals(kbFile())) f.delete(); }
-      js("onFile", ""); return null; } }); }
+    @JavascriptInterface public void getModel() { job(new Callable<Void>() { public Void call() throws Exception { File p = new File(dir, "model.part"); download(URL_, p, SIZE, "model"); finish(p, model, SIZE, SHA, BAD); js("onFile", ""); return null; } }); }
+    @JavascriptInterface public void getKb() { job(new Callable<Void>() { public Void call() throws Exception { File p = new File(dir, "kho-" + KB_SHA.substring(0, 12) + ".part"); download(KB_URL, p, KB_SIZE, "kho kiến thức"); finish(p, kbFile(), KB_SIZE, KB_SHA, "File kho kiến thức bị hỏng, bấm lại để tải lại."); js("onFile", ""); return null; } }); }
+    @JavascriptInterface public void dropKb() { synchronized (Main.this) { if (kb != null) { kb.close(); kb = null; } File[] f = dir.listFiles(); if (f != null) for (File x : f) if (x.getName().startsWith("kho-")) x.delete(); } }
+    @JavascriptInterface public String pref(String k) { return getSharedPreferences("cd", 0).getString(k, ""); }
+    @JavascriptInterface public void setPref(String k, String v) { getSharedPreferences("cd", 0).edit().putString(k, v).apply(); }
+    @JavascriptInterface public boolean online() { android.net.NetworkInfo n = ((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo(); return n != null && n.isConnected(); }
+    /** Chỉ gọi được các nguồn mở đã liệt kê; chỉ chạy khi người dùng bật "Tìm trên mạng". */
+    @JavascriptInterface public void get(final int id, final String url) { io.execute(new Runnable() { public void run() { HttpURLConnection c = null; try {
+      URL u = new URL(url); if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost()) || "off".equals(pref("net"))) throw new IOException("Không được phép");
+      c = (HttpURLConnection) u.openConnection(); c.setConnectTimeout(6000); c.setReadTimeout(9000); c.setRequestProperty("User-Agent", "SLM-Viet/0.6 (https://github.com/omotonami/SLM)");
+      int code = c.getResponseCode(); if (code != 200) throw new IOException("Mã " + code); js("onLlm", id, true, read(c.getInputStream())); } catch (Exception e) { js("onLlm", id, false, String.valueOf(e.getMessage())); } finally { if (c != null) c.disconnect(); } } }); }
+    @JavascriptInterface public void open(String url) { if (url.startsWith("https://")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { js("onToast", "Máy không có trình duyệt."); } }
+    @JavascriptInterface public void share(String text) { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Chuyển câu hỏi sang app")); }
     @JavascriptInterface public void pick() { runOnUiThread(new Runnable() { public void run() { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 7); } }); }
     @JavascriptInterface public void llm(final int id, final String body) { io.execute(new Runnable() { public void run() {
       try { ensure(); HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + PORT + "/v1/chat/completions").openConnection(Proxy.NO_PROXY); c.setRequestMethod("POST"); c.setDoOutput(true); c.setReadTimeout(600000); c.setRequestProperty("Content-Type", "application/json");

@@ -63,4 +63,5 @@ function check(q,docs,o){o=(o||'').replace(/\s*\[\d\]|\*\*/g,'').trim().replace(
  let best=null,b=-1;for(const d of docs){const s=new Set(tok(d.title+' '+d.text)),c=aw.filter(w=>s.has(w)).length;if(c>b){b=c;best=d}}
  const src=docs.map(d=>d.text).join(' ')+' '+q;if((o.match(/\d+/g)||[]).some(n=>!src.includes(n)))return null;const have=new Set(tok(src+' '+docs.map(d=>d.title).join(' ')));
  if((o.normalize('NFC').match(/(?<=\s)\p{Lu}[\p{L}\p{N}_]*/gu)||[]).some(w=>!have.has(tok(w)[0])))return null;return{answer:o,source:best.title}}
-const X={terms,rank,useful,ask,check,strip,parse,interpret,note,messages,isFact,search,full,iso};if(typeof module!='undefined')module.exports=X;else g.Core=X})(typeof window!='undefined'?window:globalThis);
+const keywords=q=>{const k=tok(q).filter(w=>!KS.has(w));return k.length?k:tok(q)};
+const X={keywords,terms,rank,useful,ask,check,strip,parse,interpret,note,messages,isFact,search,full,iso};if(typeof module!='undefined')module.exports=X;else g.Core=X})(typeof window!='undefined'?window:globalThis);

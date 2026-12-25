@@ -1,0 +1,11 @@
+// node test_web.js [mang]  -> 'mang' thì gọi mạng thật
+const W=require('./assets/web.js'),fs=require('fs');let bad=0;const eq=(a,b,n)=>{if(JSON.stringify(a)!=JSON.stringify(b)){bad++;console.log('XX',n,a,'≠',b)}};
+for(const[t,k]of[['thời tiết Đà Nẵng mai','weather'],['mai có mưa không','weather'],['hôm nay trời mưa buồn ghê',null],['trời lạnh nên uống gì cho ấm',null],['Hà Nội hôm nay mấy độ',null],['nhiệt độ Hà Nội hôm nay bao nhiêu độ','weather'],['giá vàng hôm nay','news'],['tin tức hôm nay','news'],['có tin gì mới','news'],['tỷ giá yên nhật','news'],['tìm trên mạng quán ăn ngon Đà Nẵng','web'],['google giá iphone','web'],['tìm ghi chú về hợp đồng',null],['mai 9h họp với khách',null],['nhắc tao xem giá vàng lúc 9h',null],['mai trời lạnh nhớ mang áo',null],['kiếm giùm cái note về đám cưới',null],['cho mình biết giá xăng','news']])eq(W.kind(t),k,t);
+for(const[t,p]of[['thời tiết Đà Nẵng mai','Đà Nẵng'],['mai có mưa không',''],['thời tiết ở Sài Gòn cuối tuần này thế nào?','Sài Gòn'],['dự báo thời tiết Tokyo ngày mai','Tokyo'],['thời tiết hôm nay','']])eq(W.place(t),p,t);
+eq(W.clean('tìm trên mạng quán ăn ngon Đà Nẵng?'),'quán ăn ngon Đà Nẵng','clean');
+for(const f of['eval_v2','eval_final'])for(const r of JSON.parse(fs.readFileSync(__dirname+'/../stage3/'+f+'.json'))){const k=W.kind(r.prompt);if(k){bad++;console.log('XX bắt nhầm',r.category,r.prompt,k)}}
+(async()=>{if(process.argv[2]=='mang'){const get=async u=>{const r=await fetch(u,{headers:{'User-Agent':'SLM-Viet/0.6 (https://github.com/omotonami/SLM)'}});if(!r.ok)throw Error(u+' '+r.status);return r.text()},now=new Date(),C=require('./assets/core.js');
+ for(const t of['thời tiết Đà Nẵng mai','thời tiết Sài Gòn cuối tuần','thời tiết Huế hôm nay','thời tiết Tokyo ngày mai'])console.log('>',t,'\n',await W.weather(t,'',now,get));
+ for(const t of['giá vàng hôm nay','tin tức hôm nay','tỷ giá yên nhật','tin tức về bất động sản Đà Nẵng']){const L=await W.news(t,now,get);console.log('>',t);L.forEach(i=>console.log('  ',i.title,'|',i.source,'|',i.ago));if(!L.length)bad++}
+ for(const t of['ai là tác giả Số đỏ','đỉnh Everest cao bao nhiêu mét'])console.log('>',t,C.useful(C.rank(t,await W.wiki(t,get),3,300)).map(d=>[d.title,d.score]))}
+ console.log(bad?bad+' LỖI':'WEB: ĐẠT');process.exit(bad?1:0)})().catch(e=>{console.log('LỖI',e);process.exit(1)});
