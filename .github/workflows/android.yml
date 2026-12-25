@@ -44,4 +44,6 @@ jobs:
           script: bash android/test_may_ao.sh ${{ matrix.api }}
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: anh-${{ matrix.api }}, path: ket_qua}
+        with:
+          name: anh-${{ matrix.api }}
+          path: ket_qua
