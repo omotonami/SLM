@@ -7,7 +7,7 @@ import org.json.*;
 public class Alarms extends BroadcastReceiver {
   static final String CH = "nhac";
   static JSONArray notes(Context c) { try { InputStream in = new FileInputStream(new File(c.getFilesDir(), "notes.json")); return new JSONArray(Main.read(in)); } catch (Exception e) { return new JSONArray(); } }
-  static PendingIntent pi(Context c, int id, String title, String text) { return PendingIntent.getBroadcast(c, id, new Intent(c, Alarms.class).setAction("nhac." + id).putExtra("id", id).putExtra("t", title).putExtra("x", text), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE); }
+  static PendingIntent pi(Context c, int id, String title, String text) { return PendingIntent.getBroadcast(c, id, new Intent(c, Alarms.class).setAction("nhac." + id).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("id", id).putExtra("t", title).putExtra("x", text), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE); }
 
   static synchronized void sync(Context c) {
     AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE); SharedPreferences sp = c.getSharedPreferences("hen", 0);

@@ -16,11 +16,12 @@ public class Main extends Activity {
     super.onCreate(b); dir = getExternalFilesDir(null) != null ? getExternalFilesDir(null) : getFilesDir(); model = new File(dir, "model.gguf");
     web = new WebView(this); web.getSettings().setJavaScriptEnabled(true); web.addJavascriptInterface(new Api(), "A");
     web.setWebViewClient(new WebViewClient() { @Override public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; } });
-    Alarms.channel(this); Alarms.sync(this); getWindow().setStatusBarColor(0xFFFFFFFF); web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+    Alarms.channel(this); getWindow().setStatusBarColor(0xFFFFFFFF); web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
     setContentView(web); final String thu = getIntent().getStringExtra("thu_kho");   // chỉ để máy ảo tự kiểm tra: ghi kết quả tìm kho ra log
     if (thu != null) io.execute(new Runnable() { public void run() { try { long t = System.currentTimeMillis(); JSONArray d = new JSONObject(find(kb(), thu, 120)).getJSONArray("docs"); android.util.Log.i("slm", "KHO " + d.length() + " doan, " + (System.currentTimeMillis() - t) + "ms, dau: " + d.getJSONObject(0).getString("title")); } catch (Exception e) { android.util.Log.e("slm", "KHO LOI", e); } } });
     web.loadUrl("file:///android_asset/index.html");
   }
+  @Override public void onResume() { super.onResume(); Alarms.sync(this); }   // bù lại nếu lời nhắc từng bị xóa do Buộc dừng
   @Override public void onDestroy() { if (proc != null) proc.destroy(); io.shutdownNow(); web.destroy(); super.onDestroy(); }
   void js(final String fn, final Object... a) {
     StringBuilder s = new StringBuilder(fn + "("); for (int i = 0; i < a.length; i++) s.append(i > 0 ? "," : "").append(a[i] instanceof String ? JSONObject.quote((String) a[i]) : String.valueOf(a[i]));
