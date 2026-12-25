@@ -46,6 +46,7 @@ jobs:
           name: anh-${{ matrix.api }}
           path: ket_qua
   chay_model:
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
