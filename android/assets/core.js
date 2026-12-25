@@ -61,6 +61,9 @@ const ask=(q,docs)=>[{role:'system',content:D.kbsys},{role:'user',content:'Tài 
 function check(q,docs,o){o=(o||'').replace(/\s*\[\d\]|\*\*/g,'').trim().replace(/^(?:theo|dựa (?:vào|trên)|trong) (?:các |những )?(?:tài liệu|thông tin)[^,.:]{0,40}[,:]\s*/iu,'');
  if(!o||/^không có(?![\p{L}\p{N}_])|không (?:chứa|đề cập|cung cấp|nêu|tìm thấy|được nêu|có (?:thông tin|câu trả lời|đáp án|dữ liệu))|tài liệu/iu.test(o))return null;o=o[0].toUpperCase()+o.slice(1);const Q=new Set(tok(q)),aw=uq(tok(o)).filter(w=>!Q.has(w)&&!KS.has(w));
  let best=null,b=-1;for(const d of docs){const s=new Set(tok(d.title+' '+d.text)),c=aw.filter(w=>s.has(w)).length;if(c>b){b=c;best=d}}
+ // Bài được chọn phải nói về đúng thứ đang hỏi: tên bài khớp câu hỏi, hoặc bài chứa phần lớn cụm từ của câu hỏi
+ {const tt=tok(plain(best.title.replace(/\(.*?\)/g,''))).filter(w=>!KS0.has(w)),qs=new Set(tok(plain(q))),bg=terms(q).filter(x=>x.includes(' ')),fd=' '+tok(plain(best.title+' '+best.text)).join(' ')+' ';
+ if(!(tt.length&&tt.filter(w=>qs.has(w)).length/tt.length>=.5)&&!(bg.length&&bg.filter(x=>fd.includes(' '+x+' ')).length/bg.length>=.5))return null}
  const src=docs.map(d=>d.text).join(' ')+' '+q,flat=x=>x.replace(/(?<=\d)[.,\s](?=\d{3}(?!\d))/g,''),src2=flat(src);if((flat(o).match(/\d+/g)||[]).some(n=>!src2.includes(n)))return null;const have=new Set(tok(src+' '+docs.map(d=>d.title).join(' ')));
  if((o.normalize('NFC').match(/(?<=\s)\p{Lu}[\p{L}\p{N}_]*/gu)||[]).some(w=>!have.has(tok(w)[0])))return null;return{answer:o,source:best.title}}
 const keywords=q=>{const k=tok(q).filter(w=>!KS.has(w));return k.length?k:tok(q)};
