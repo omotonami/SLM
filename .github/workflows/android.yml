@@ -49,6 +49,19 @@ jobs:
         with:
           name: anh-${{ matrix.api }}-${{ matrix.lan }}
           path: ket_qua
+  thu_that:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL https://github.com/ggml-org/llama.cpp/releases/download/b12110/llama-b12110-bin-ubuntu-x64.tar.gz | tar xz
+          curl -sSfL -o m.gguf https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf
+          echo "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223  m.gguf" | sha256sum -c
+          LD_LIBRARY_PATH=llama-b12110 ./llama-b12110/llama-server -m m.gguf -c 8192 -np 2 --port 8090 --cache-ram 0 --ctx-checkpoints 4 > srv.log 2>&1 &
+          for i in $(seq 60); do curl -s 127.0.0.1:8090/health | grep -q ok && break; sleep 2; done
+          cd android && python3 gen_js.py && npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          node test_that.js
   chay_model:
     if: github.event_name == 'workflow_dispatch'
     needs: build
