@@ -95,4 +95,5 @@ function ground(q,docs,o){o=(o||'').replace(/\*\*|^#+ /gm,'').trim();if(!o)retur
  if(/^ai (?!cũng)|là ai$|(?<![\p{L}])do ai|của ai/iu.test(q.replace(/[?.! ]+$/,''))&&!out.some(x=>(x[0].match(/(?<=[\p{L}\p{N},]\s+|^)\p{Lu}[\p{L}]+(?: \p{Lu}[\p{L}]+)+/gu)||[]).some(n=>!tok(n).every(w=>Q.has(w)))))return null;
  if(!out.length||unit&&!out.some(x=>unit.test(x[0])&&!/mật độ|san hô/iu.test(x[0]))||sup&&!out.some(x=>x[0].toLowerCase().includes(sup)))return null;return out.slice(0,5).map(x=>x[0][0].toUpperCase()+x[0].slice(1)+' ['+(x[1]+1)+'].').join(' ')}
 const keywords=q=>{const k=tok(q).filter(w=>!KS.has(w));return k.length?k:tok(q)};
-const X={secret,pick,webAsk,ground,keywords,terms,rank,useful,ask,check,strip,parse,interpret,note,messages,isFact,search,full,iso};if(typeof module!='undefined')module.exports=X;else g.Core=X})(typeof window!='undefined'?window:globalThis);
+const plainNote=t=>isNote(t,parse(t,new Date()));
+const X={plainNote,secret,pick,webAsk,ground,keywords,terms,rank,useful,ask,check,strip,parse,interpret,note,messages,isFact,search,full,iso};if(typeof module!='undefined')module.exports=X;else g.Core=X})(typeof window!='undefined'?window:globalThis);
