@@ -50,10 +50,24 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 ## Chặng 4 – App & thiết bị ⬜
 - ⬜ Chốt RAM tối thiểu, tier thiết bị
 - ✅ APK 0.5: llama.cpp + lõi SLM + ghi chú + tự nhắc + kho Wikipedia (android/)
-- ⬜ Kết nối `ask_expert` tới model lớn (chốt model & vị trí server)
+- ✅ Việc khó: chuyển câu hỏi sang app AI có sẵn trên máy, không dùng khóa API
+- ✅ APK 0.6: tìm trên mạng (thời tiết, tin tức, Wikipedia), kho offline thành tùy chọn, mục Cài đặt
 - ✅ Chạy thật trên Galaxy S20 FE: sẵn sàng sau 14 giây, 5/5 câu thử đúng
 - ▶️ **Dùng thật bản 0.5, gom câu sai**
 - ⬜ iOS
+
+## Nguyên tắc (chốt 2026-12-25)
+SLM là sổ tay biết giao việc, không phải bách khoa toàn thư. Không tăng cỡ model. Kiến thức lấy từ mạng hoặc kho, việc khó chuyển app AI khác.
+
+| Model | Dung lượng | Chọn đúng việc (80 câu) | Đọc tài liệu trả lời (50 câu) |
+|---|---|---|---|
+| **Qwen3.5-2B Q4 (đang dùng)** | 1.281 MB | 94% | 42 |
+| Qwen3.5-2B Q3 | 1.107 MB | 96% | 41 |
+| Qwen3.5-0.8B Q4 | 533 MB | 86% | 41 |
+| Qwen3-0.6B Q8 | 639 MB | 74% | 42 |
+| Gemma 3 1B Q4 | 806 MB | 58% | 37 |
+
+0.8B trò chuyện kém (hay nhại câu, bịa lịch hẹn) nên chưa dùng. Tra kiến thức: kho 42, mạng 37, kho rồi mạng 44/50.
 
 ## Chặng 5 (v2) – Merge & tối ưu ⏸
 - ⏸ Merge LoRA chung vào base, quantize lại, đo lại
@@ -69,3 +83,4 @@ Bài học: LR 1e-4 + scale 20 quá cao (mặc định mlx-lm là 1e-5). Luôn c
 - 2026-11-14: Train v1 xong; bản 6000 iter hỏng, chọn checkpoint 2000 đạt cả 3 ngưỡng eval.
 - 2026-12-25: Đo lại v1 bằng eval thật (48%), bỏ v1. Bản slm_core đạt 95%, có app chạy offline.
 - 2026-12-25: SLM chạy offline trên Galaxy S20 FE. Kho Wikipedia đưa điểm kiến thức từ 21 lên 42/50.
+- 2026-12-25: Bản 0.6. So 6 model, giữ 2B. Sửa lỗi lời nhắc có thể đến trễ.
