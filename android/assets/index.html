@@ -70,7 +70,7 @@ catch(e){google(add('Không lấy được từ mạng ('+e.message+').','err'),
 const RISK=/luật|thuế|thủ tục|khiếu nại|kiện|hợp đồng|bệnh|thuốc|triệu chứng|đau|liều|vay|lãi suất|đầu tư|cổ phiếu|bảo hiểm/iu,hand=(m,t)=>btn(m,'Chuyển sang app AI khác',()=>A.share(t+'\n\n(Trả lời bằng tiếng Việt, nói rõ chỗ nào chưa chắc chắn.)'));
 const HEALTH=/bệnh|thuốc|triệu chứng|đau|liều|sốt|nấc|cảm lạnh|cảm cúm|bị cảm|bị ho|viêm|dị ứng|ngộ độc|mang thai|bầu|huyết áp|tiểu đường|tiêu chảy|táo bón|mất ngủ|chóng mặt|bỏng/iu;
 const nosrc=t=>hand(google(add('Chưa tìm được nguồn đáng tin cho câu này. Chuyện sức khỏe nên mình không đoán.'),t),t);
-async function doit(t,hard){if(hard&&HEALTH.test(t)){last=t;return nosrc(t)}const o=(await llm([{role:'system',content:hard?'Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào việc, tối đa 8 dòng. Nói rõ chỗ không chắc chắn. Không bịa số liệu hay điều luật. Không markdown.':'Bạn làm ĐÚNG việc người dùng yêu cầu rồi dừng: viết, dịch, tóm tắt, sửa câu, tính toán. Chỉ in kết quả, không giải thích thêm, không hỏi lại, không markdown. Dịch thì chỉ in bản dịch. Tính thì in phép tính và đáp số.'},{role:'user',content:t}],hard?420:320,.2,1)).replace(/\*\*|^#+ /gm,'').trim();
+async function doit(t,hard){if(hard&&HEALTH.test(t)){last=t;return nosrc(t)}const o=(await llm([{role:'system',content:hard?'Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào việc, tối đa 8 dòng. Nói rõ chỗ không chắc chắn. Không bịa số liệu hay điều luật. Không markdown.':'Bạn làm ĐÚNG việc người dùng yêu cầu rồi dừng: viết, dịch, tóm tắt, sửa câu, tính toán. Chỉ in kết quả, không giải thích thêm, không hỏi lại, không markdown. Dịch thì chỉ in bản dịch. Tính thì in phép tính và đáp số.'},{role:'user',content:t}],hard?420:320,hard?.2:0,1)).replace(/\*\*|^#+ /gm,'').trim();
 const m=add(o||'…','',hard?(RISK.test(t)?'Model nhỏ trả lời, dễ sai. Đừng dựa vào cho việc luật, thuế, y tế, tiền bạc.':'Model nhỏ trả lời, việc khó nên hỏi thêm app AI lớn'):'');if(hard)hand(m,t);hist.push([t,o.slice(0,300)]);hist=hist.slice(-3);last=null;return m}
 async function read(t,R,src){const d=Core.useful(Core.rank(t,R,3,700));if(!d.length)return null;const a=Core.check(t,d,await llm(Core.ask(t,d),160,0,1));return a&&{...a,src}}
 const local=async t=>A.hasKb()?read(t,await find(Core.terms(t)),'Wikipedia trong máy'):null,online=async t=>netOn()&&A.online()?read(t,await Web.wiki(t,get),'Wikipedia trên mạng').catch(()=>null):null;
@@ -84,16 +84,18 @@ if(p){if(p.k=='none')return add('Bạn muốn tra câu gì? Nhắn cả câu gi�
 last=null;return talk(raw,t,now)}
 async function talk(t,fx,now){
 const pv=Web.priv(fx)||Core.secret(t),ask=!pv&&!Core.full(t,N,now).length;
-if(Core.isFact(fx)&&ask&&await research(fx,fx))return;
-if(Core.isFact(fx)&&ask){const k=await know(fx);if(k){last=t;show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
+if(Web.self(fx))return add('Mình là SLM Việt, trợ lý chạy ngay trên máy này. Mình ghi chú, nhắc việc, xem thời tiết, đọc tin, tìm chỗ mua, tính tiền, và tra mạng rồi trả lời kèm nguồn.');
+// câu gõ không dấu: để model viết lại câu tìm kiếm có dấu trước
+const bare=Core.strip(fx)===fx;if(Core.isFact(fx)&&ask&&!bare&&await research(fx,fx))return;
+if(Core.isFact(fx)&&ask&&!bare){const k=await know(fx);if(k){last=t;show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
 const o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'||r.route=='web'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
 if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso(now)+'T'+now.toTimeString().slice(0,8),done:false,type:r.type,title:r.title,time:r.time,date_text:r.date_text,date:r.date,raw:r.raw};fill(n,now);N.push(n);keep();const m=add(n.title+(when(n)?'\n'+when(n):''),'','Đã lưu ghi chú');
 if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.split(':').map(Number),at=new Date(y,mo-1,d,h,p);if(at>now){const ok=A.askNotify();m.append(el('div','t',(n.type!='reminder'&&at-now>9e5?'Sẽ báo trước 15 phút':'Sẽ báo lúc '+n.time)+(ok?'':'. Nhớ bấm cho phép thông báo.')))}}
 
 if(n.date||n.time){const b=el('button','','Thêm vào Lịch');b.onclick=()=>{const[y,mo,d]=(n.date||Core.iso(now)).split('-').map(Number),[h,p]=(n.time||'0:0').split(':').map(Number);const ms=n.time?+new Date(y,mo-1,d,h,p):Date.UTC(y,mo-1,d);if(!A.calendar(n.title,ms,!n.time))add('Máy không có app Lịch phù hợp.','err')};m.append(b)}}
-else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length)google(m,t)}
-else if(r.route=='web'||r.route=='expert'){const q=r.query||fx;if(pv||!await research(t,q)){const m=await doit(t,true);if(pv&&netOn())btn(m,'Tra mạng câu này',b=>{b.disabled=true;research(t,q)})}}
+else if(r.route=='search'){const L=r.hits||Core.search(t,N,now);const m=add(L.length?L.map(n=>'• '+n.title+(when(n)?' ('+when(n)+')':'')).join('\n'):'Không tìm thấy ghi chú nào khớp.','','Trong ghi chú của bạn');if(!L.length&&!pv)google(m,t)}
+else if(r.route=='web'||r.route=='expert'){const q=r.query||fx;if(pv||!await research(bare?q:t,q)){const m=await doit(t,true);if(pv&&netOn())btn(m,'Tra mạng câu này',b=>{b.disabled=true;research(t,q)})}}
 else if(Web.punt(r.answer)||Web.echo(t,r.answer)){if(Web.open(fx)){last=t;await web('web',t,now)}else google(add('Mình chưa tra được gì cho câu này. Nhắn rõ điều cần tìm, hoặc bấm nút.'),t)}
 else{last=t;const F=Core.isFact(t)||Web.unsure(t);if(F&&ask&&await research(t,fx))return;if(F&&HEALTH.test(t))return nosrc(t);hist.push([t,r.answer]);hist=hist.slice(-3);const m=add(r.answer||'…','',F?'Trả lời theo trí nhớ của model, có thể sai':'');if(F)google(m,t)}log.scrollTop=1e9}
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('i').value.trim();if(!t||$('b').disabled)return;$('i').value='';$('b').disabled=true;add(t,'me');const w=add('Đang nghĩ…');try{const p=send(t);await p;w.remove()}catch(x){w.remove();add('Lỗi: '+x.message,'err')}$('b').disabled=false};
