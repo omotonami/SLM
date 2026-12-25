@@ -53,6 +53,8 @@ LEAD = (r"^\s*(?:(?:bạn|em|ê|này|giúp|làm ơn)\s+)?(?:todo|to do|note(?: l
 KEEP = r"^\s*(?:đặt báo thức)"
 def _rx(p, text):
     return re.compile(vn_time.strip(p) if vn_time.strip(text) == text else p, re.I)
+# Chuyện riêng: chỉ tìm trong ghi chú, không bao giờ gửi lên mạng (so trên câu đã bỏ dấu)
+PRIV = r"mat khau|(?<!\w)ma (?:khoa|pin|so|vach)|(?<!\w)(?:note|ghi chu)(?!\w)|(?:ho chieu|can cuoc|cccd|bang lai|the|tai khoan|xe|nha|tu do) (?:cua )?(?:minh|tao|tui|toi)(?!\w)|(?<!\w)(?:minh|tao|tui|toi) (?:co |da |dang )*(?:hen|note|ghi|luu|lich|hop|cat|de)(?!\w)"
 def is_note(text, w):
     if _rx(LEAD, text).search(text) and not re.match(r"\s*(ghi chu|note) (nao|ve|co|cua|hom|gi)\b", vn_time.strip(text).lower()):
         # "nhắc tao xem lại hợp đồng" vẫn là ghi chú; "nhớ ... không?" là câu hỏi
@@ -74,7 +76,10 @@ def interpret(text, o, today=None):
     """Đọc output thô của model. Không bao giờ hỏng vì JSON vỡ: câu gốc luôn được dùng làm dữ liệu dự phòng."""
     isn = is_note(text, vn_time.parse(text, today)); asks = bool(_rx(Q, text).search(text))
     hard = "ask_expert" in o and not (_rx(LEAD, text).search(text) or vn_time.parse(text, today)["time"])
+    w = vn_time.parse(text, today)
+    if isn and w["time"] and w["date_text"]: return note(text, today)
     if isn and not hard and ("search_notes" in o or "search_web" in o or "ask_expert" in o or _rx(LEAD, text).search(text)): return note(text, today)
+    if "search_web" in o and re.search(PRIV, vn_time.strip(text).lower()): return {"route": "search", "query": text}
     if "search_web" in o:
         m = re.search(r'"query"\s*:\s*\\?"([^"\\]+)', o)
         return {"route": "web", "query": m[1] if m else text}
