@@ -49,8 +49,9 @@ $('tv').onchange=e=>{A.setPref('tavily',e.target.value.trim());cfg()};
 $('kbb').onclick=()=>{if(A.hasKb()){A.dropKb();cfg()}else{$('kbb').disabled=true;$('kbp').textContent='Đang kết nối…';A.getKb()}};
 function onToast(t){add(t,'err')}
 const netOn=()=>A.pref('net')!='off',get1=u=>new Promise((r,j)=>{wait[++seq]=[r,j];A.get(seq,u)}),get2=u=>get1(u).catch(()=>new Promise(z=>setTimeout(z,700)).then(()=>get1(u))),OV={},
-// danh sách địa điểm nhớ 6 giờ: hỏi lại không phải tải lại
-get=async u=>{if(!u.includes('/api/interpreter'))return get2(u);const k=u.split('data=')[1],c=OV[k];if(c&&Date.now()-c.t<216e5)return c.x;const x=await get2(u);JSON.parse(x);OV[k]={t:Date.now(),x};return x};
+// danh sách địa điểm nhớ 7 ngày trong máy: quán ít đổi, hỏi lại không phải tải lại
+get=async u=>{if(!u.includes('/api/interpreter'))return get2(u);const k=u.split('data=')[1];if(!OV.on){OV.on={};try{OV.on=JSON.parse(A.pref('osm')||'{}')}catch(e){}}const C=OV.on,c=C[k],age=c?Date.now()-c.t:1/0;if(age<6048e5)return c.x;
+try{const x=await get1(u),d=JSON.parse(x);if(d.elements.length){C[k]={t:Date.now(),x:JSON.stringify({elements:d.elements.map(({lat,lon,center,tags:T})=>({lat,lon,center,tags:Object.fromEntries(['name','amenity','cuisine','opening_hours','addr:housenumber','addr:street','tourism','shop','leisure','natural','wikidata'].filter(z=>T&&T[z]).map(z=>[z,T[z]]))}))})};const K=Object.keys(C).sort((a,b)=>C[b].t-C[a].t);K.slice(6).forEach(z=>delete C[z]);A.setPref('osm',JSON.stringify(C))}return x}catch(e){if(c)return c.x;throw e}};
 function btn(m,t,f){const b=el('button','',t);b.onclick=()=>f(b);m.append(b);return b}
 const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com/search?q='+encodeURIComponent(q)));
 const link=(m,t,sub,u)=>{const b=btn(m,'',()=>A.open(u));b.className='ln';b.append(el('b','',t),el('small','',sub));return b};

@@ -1,6 +1,6 @@
 // Thử với MODEL THẬT và MẠNG THẬT trên giao diện thật: danh sách việc vụn hàng ngày. Cần llama-server ở URL (mặc định 127.0.0.1:8090) và playwright.
 // node test_that.js -> in từng câu và câu trả lời; kết thúc bằng số câu không đạt.
-const{chromium}=require('playwright'),URL_=process.env.LLM||'http://127.0.0.1:8090',HOSTS=['vi.wikipedia.org','news.google.com','api.open-meteo.com','geocoding-api.open-meteo.com','vnexpress.net','tuoitre.vn','overpass-api.de','overpass.private.coffee','tiki.vn'];
+const{chromium}=require('playwright'),URL_=process.env.LLM||'http://127.0.0.1:8090',HOSTS=['vi.wikipedia.org','news.google.com','api.open-meteo.com','geocoding-api.open-meteo.com','vnexpress.net','tuoitre.vn','overpass-api.de','overpass.kumi.systems','overpass.private.coffee','tiki.vn'];
 let NET=[];const NO=/không có(?: bất kỳ)? thông tin|giao cho app|Không tìm thấy ghi chú|chưa tra được|Lỗi|Không lấy được/;
 // [nhóm, câu, phải có, không được có]
 const RIENG=/mật khẩu|mã khóa|hộ chiếu|mình note|lịch gì|mình có hẹn/i; // nhóm này không được gửi gì lên mạng
