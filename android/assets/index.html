@@ -134,7 +134,7 @@ async function web(k,t,now){if(k=='learn')return learn(t);const q=Web.clean(t);i
 try{if(k=='weather'){const r=await Web.weather(t,A.pref('place'),now,get,here);if(r.need){waitPlace=t;return add('Bạn ở đâu? Nhắn tên nơi đó, ví dụ "Đà Nẵng", mình sẽ nhớ cho lần sau.')};if(r.place&&!here&&!A.pref('place'))A.setPref('place',r.place);return add(r.text,'',r.src)}
 if(k=='web'){{const m=await research(q,q);if(m)return m}const a=Core.isFact(q)&&await online(q);return a?google(show(a),q):google(add('Không tìm được nguồn nào cho câu này.'),q)}
 if(k=='shop'){const s=Web.shop(t);if(s&&tav())await research('Nên mua '+Life.strip1(s.q)+(s.max?' dưới '+s.vnd:'')+' loại nào, giá bao nhiêu',s.q+' giá'+(s.max?' dưới '+s.vnd:'')+' nên mua');return shop(t)}if(k=='map'){const m=add(q[0].toUpperCase()+q.slice(1),'','Tìm trên bản đồ');btn(m,'Mở Bản đồ',()=>A.open(Web.map(t)));return m}
-if(k=='news'){const D=await Web.digest(t,now,get);if(D.length){const m=add('','','Điểm tin, bấm để đọc cả bài');for(const n of D){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.append(el('b','',n.title),el('span','sum',n.sum),el('small','',n.source+', '+n.ago))}return m}}
+if(k=='news'){const D=await Web.digest(t,now,get);if(D.length){const m=add('','','Tóm tắt do tòa soạn viết, bấm để đọc cả bài');let hd='';const many=new Set(D.map(x=>x.head)).size>1;for(const n of D){if(many&&n.head!=hd){hd=n.head;const h=el('b','',hd);h.style.cssText='display:block;margin-top:14px;font-size:18px';m.append(h)}const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.append(el('b','',n.title),el('span','sum',n.sum),el('small','',n.source+', '+n.ago))}hist.push([t,'Tin: '+D.slice(0,5).map(x=>x.title).join('; ')]);hist=hist.slice(-3);return m}}
 const L=await Web.news(t,now,get);if(!L.length)return google(add('Không có tin nào khớp.'),q);const m=add('','','Tin trên mạng, bấm để đọc');for(const n of L){const b=btn(m,'',()=>A.open(n.url));b.className='ln';b.textContent=n.title;b.append(el('small','',n.source+', '+n.ago))}google(m,q)}
 catch(e){google(add('Không lấy được từ mạng ('+e.message+').','err'),q)}}
 const RISK=/luật|thuế|thủ tục|khiếu nại|kiện|hợp đồng|bệnh|thuốc|triệu chứng|đau|liều|vay|lãi suất|đầu tư|cổ phiếu|bảo hiểm/iu,hand=(m,t)=>btn(m,'Chuyển sang app AI khác',()=>A.share(t+'\n\n(Trả lời bằng tiếng Việt, nói rõ chỗ nào chưa chắc chắn.)'));
@@ -153,6 +153,7 @@ last=null;return talk(raw,t,new Date())}
 async function quick(t){const now=new Date();{const k=Web.clock(t,now);if(k){last=null;return add(k)}}
 {const k=Web.calc(t);if(k){last=null;return add(k,'','Máy tính')}}
 {const a=Act.parse(t,now);if(a){waitPlace=null;return act(a)}}
+if(Web.newsAsk(t)){waitPlace=null;last=t;await web('news',t,now);return null}
 if(Web.req(t)){waitPlace=null;return doit(t,false)}
 {const wd=waitDay;waitDay=null;if(wd&&t.split(' ').length<=5&&!Web.kind(t)&&!Life.daily(t)){const a=await Life.where(t,get).catch(()=>null);if(a){A.setPref('place',a.name);await dayday(wd,Life.daily(wd));return null}}const q=Life.daily(t);if(q&&netOn()&&A.online()){waitPlace=null;await dayday(t,q);return null}}
 {const wf=waitFood;waitFood=null;if(wf&&t.split(' ').length<=5&&!Web.kind(t)){const q=Life.eat(wf);if(q){q.at=t;await food(wf,q);return null}}const q=Life.eat(t);if(q&&netOn()&&A.online()){waitPlace=null;try{await food(t,q)}catch(e){const m=add('Chưa lấy được danh sách quán ('+e.message+').','err');btn(m,'Tìm trên Bản đồ',()=>A.open(Web.map(t)))}return null}}
@@ -169,6 +170,7 @@ const bare=Core.strip(t)===t&&fx===Web.fix(t)&&fx.split(' ').length>1;if(Core.is
 if(Core.isFact(fx)&&ask&&!bare){const k=await know(fx);if(k){last=t;show(k);hist.push([t,k.answer]);hist=hist.slice(-3);return}}
 const o=await llm(Core.messages(t,hist));let r=Core.interpret(t,o,now);
 if(r.route=='expert'||r.route=='web'){const h=Core.full(t,N,now);if(h.length)r={route:'search',hits:h}}
+if(r.route=='note'&&Web.cmd(fx)){r=pv?{route:'expert'}:{route:'web',query:fx}}
 if(r.route=='note'){const n={id:Math.max(0,...N.map(x=>x.id))+1,created:Core.iso(now)+'T'+now.toTimeString().slice(0,8),done:false,type:r.type,title:r.title,time:r.time,date_text:r.date_text,date:r.date,raw:r.raw};fill(n,now);N.push(n);keep();const m=add(n.title+(when(n)?'\n'+when(n):''),'','Đã lưu ghi chú');
 if(n.date&&n.time){const[y,mo,d]=n.date.split('-').map(Number),[h,p]=n.time.split(':').map(Number),at=new Date(y,mo-1,d,h,p);if(at>now){const ok=A.askNotify();m.append(el('div','t',(n.type!='reminder'&&at-now>9e5?'Sẽ báo trước 15 phút':'Sẽ báo lúc '+n.time)+(ok?'':'. Nhớ bấm cho phép thông báo.')))}}
 
