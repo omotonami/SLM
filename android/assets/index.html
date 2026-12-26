@@ -48,7 +48,9 @@ $('net').onchange=e=>A.setPref('net',e.target.checked?'on':'off');$('plc').oncha
 $('tv').onchange=e=>{A.setPref('tavily',e.target.value.trim());cfg()};
 $('kbb').onclick=()=>{if(A.hasKb()){A.dropKb();cfg()}else{$('kbb').disabled=true;$('kbp').textContent='Đang kết nối…';A.getKb()}};
 function onToast(t){add(t,'err')}
-const netOn=()=>A.pref('net')!='off',get1=u=>new Promise((r,j)=>{wait[++seq]=[r,j];A.get(seq,u)}),get=u=>get1(u).catch(()=>new Promise(z=>setTimeout(z,700)).then(()=>get1(u)));
+const netOn=()=>A.pref('net')!='off',get1=u=>new Promise((r,j)=>{wait[++seq]=[r,j];A.get(seq,u)}),get2=u=>get1(u).catch(()=>new Promise(z=>setTimeout(z,700)).then(()=>get1(u))),OV={},
+// danh sách địa điểm nhớ 6 giờ: hỏi lại không phải tải lại
+get=async u=>{if(!u.includes('/api/interpreter'))return get2(u);const k=u.split('data=')[1],c=OV[k];if(c&&Date.now()-c.t<216e5)return c.x;const x=await get2(u);JSON.parse(x);OV[k]={t:Date.now(),x};return x};
 function btn(m,t,f){const b=el('button','',t);b.onclick=()=>f(b);m.append(b);return b}
 const google=(m,q)=>btn(m,'Tìm trên Google',()=>A.open('https://www.google.com/search?q='+encodeURIComponent(q)));
 const link=(m,t,sub,u)=>{const b=btn(m,'',()=>A.open(u));b.className='ln';b.append(el('b','',t),el('small','',sub));return b};
@@ -61,8 +63,14 @@ async function dayday(t,q){const at=await spot('');if(!at){waitPlace=null;waitDa
 last=null;const done=(m,x)=>{hist.push([t,x]);hist=hist.slice(-3);return m};
 if(q.k=='wear'){const x=Life.outfit(w);return done(add(x+'\n'+top,'','Theo thời tiết chỗ bạn'),x)}
 if(q.k=='out'){const x=Life.verdict(q,w,h);return done(add(x+'\n'+top,'','Theo thời tiết chỗ bạn'),x)}
+if(q.k=='plan')return done(await dayPlan(at,w,h),'Đã lập kế hoạch trong ngày');
 const w0=add('Đang tìm chỗ chơi…');try{const{wet,list}=await Life.fun(at,w,h,get);if(!list.length)throw Error('không có chỗ nào phù hợp giờ này');const m=add(top+'\n'+(wet?'Dễ mưa nên ưu tiên chỗ trong nhà:':'Trời ổn, mấy chỗ này hợp:'),'','Theo nơi bạn ở, thời tiết và giờ');for(const x of list)link(m,x.name,[x.say,x.far,x.open].filter(Boolean).join(' · '),x.url);m.append(el('div','t','Địa điểm lấy từ OpenStreetMap. Bấm để xem đánh giá và giờ mở cửa trên Google Maps.'));return done(m,'Gợi ý chỗ chơi: '+list.map(x=>x.name).join(', '))}
 catch(e){const m=add(top+'\nChưa lấy được danh sách chỗ chơi ('+e.message+').');btn(m,'Tìm trên Bản đồ',()=>A.open(Web.map('chỗ chơi '+(at.name||'gần đây'))));return m}finally{w0.remove()}}
+// Kế hoạch ngày: ghép việc đã ghi, quãng ít mưa, quán và chỗ chơi có thật. Model không tự viết để khỏi bịa.
+async function dayPlan(at,w,h){const w0=add('Đang lập kế hoạch…');try{const dt=new Date();if(w.mai)dt.setDate(dt.getDate()+(w.lb=='mai'?1:(6-dt.getDay()+7)%7));const day=Core.iso(dt),h0=w.mai?6:h,L=N.filter(n=>!n.done&&n.date==day).sort((a,b)=>key(a)<key(b)?-1:1),cal=await phoneCal('lịch '+(w.mai?day.split('-').reverse().join('/'):'hôm nay'),new Date());
+const mk=async H=>{const d=new Date(dt);d.setHours(H,0);return Life.places({dish:'',at:'',cafe:false},at,w,d,get).catch(()=>[])},F=await Life.fun(at,w,Math.max(h0,9),get).catch(()=>({list:[]})),B=await mk(7),T=await mk(12),E=await mk(19),used=new Set(),one=X=>{const x=X.find(x=>!used.has(x.name));if(x)used.add(x.name);return x};
+const m=add(Life.sky(w,at)+'. '+Life.dryS(w,h0)+'\n'+Life.outfit(w)+(L.length||cal.length?'\n\nViệc đã có:\n'+L.map(n=>'• '+(n.time?n.time+' ':'')+n.title).concat(cal).join('\n'):'\n\nBạn chưa ghi việc nào cho ngày này.'),'','Kế hoạch '+(w.mai?w.lb:'hôm nay'));
+const row=(s,x)=>x&&link(m,s+': '+x.name,[x.dish||x.say,x.far,x.addr].filter(Boolean).join(' · '),x.url),P=F.list.slice();if(h0<10)row('Ăn sáng',one(B));if(h0<11)row('Buổi sáng',P.shift());if(h0<13)row('Ăn trưa',one(T));if(h0<16)row('Buổi chiều',P.shift());if(h0<21)row('Ăn tối',one(E));m.append(el('div','t','Địa điểm lấy từ OpenStreetMap, bấm để xem đánh giá và giờ mở cửa.'));return m}finally{w0.remove()}}
 let waitDay=null;
 async function food(t,q){const w0=add('Đang tìm quán…');try{const at=await spot(q.at);if(!at){waitFood=t;return add('Bạn đang ở đâu? Nhắn tên nơi đó, hoặc bật vị trí cho app, mình tìm quán quanh đó.')}
 const w=await wx0(at),L=await Life.places(q,at,w,new Date(),get);

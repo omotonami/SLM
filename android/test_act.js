@@ -23,7 +23,8 @@ r=await say('Có quán nào ngon quanh đây không');T(/20 đến 25°C[\s\S]*M
 r=await say('quán phở gần đây');T(/Phở Bắc 63/.test(r.o)&&!/Bà Mua/.test(r.o),'lọc theo món',r.o);
 await p.evaluate(()=>{lanh=19;for(const k in WXC)delete WXC[k]});r=await say('Tao muốn mua một cái áo');T(/se lạnh/.test(r.o)&&/Nên mua: áo khoác gió/.test(r.o)&&/199\.000đ · 4\.7 sao/.test(r.o)&&!/Ốp/.test(r.o),'áo theo thời tiết',r.o);a=await press('Áo khoác gió nam');T(a[0][1]=='https://tiki.vn/ao-khoac-p1.html','link hàng thật');
 await p.locator('.m button',{hasText:'Chỉ xem đồ nam'}).last().click();await p.waitForFunction(()=>/Nên mua: áo khoác gió nam/.test(document.getElementById('log').lastChild.textContent),null,{timeout:5000}).then(()=>T(1,'lọc đồ nam'),()=>T(0,'lọc đồ nam'));
-r=await say('hôm nay mặc gì');T(/áo sơ mi hoặc áo thun dài tay/.test(r.o)&&/Đà Nẵng hôm nay/.test(r.o),'mặc gì',r.o);r=await say('giặt đồ được không');T(/Được, giặt đồ/.test(r.o),'giặt đồ',r.o);
+r=await say('hôm nay mặc gì');T(/áo dài tay, thêm áo khoác/.test(r.o)&&/Đà Nẵng hôm nay/.test(r.o),'mặc gì',r.o);r=await say('giặt đồ được không');T(/Được, giặt đồ/.test(r.o),'giặt đồ',r.o);
 await p.evaluate(()=>{mua=90;for(const k in WXC)delete WXC[k]});r=await say('hôm nay đi đâu chơi');T(/Dễ mưa nên ưu tiên chỗ trong nhà/.test(r.o)&&(/Mỹ Khê/.test(r.o)?r.o.indexOf('Vincom')<r.o.indexOf('Mỹ Khê'):/Vincom/.test(r.o)),'đi đâu chơi khi mưa',r.o);r=await say('có nên rửa xe không');T(/Không nên/.test(r.o),'mưa thì đừng rửa xe',r.o);
+r=await say('lên kế hoạch cho hôm nay giúp tao');T(/Kế hoạch hôm nay[\s\S]*Mặc áo[\s\S]*Họp khách Nhật/.test(r.o)&&!/Mỹ Khê/.test(r.o),'kế hoạch ngày',r.o);
 await p.evaluate(()=>{hong=true});r=await say('muốn mua một cái áo');T(/Áo khoác gió trên Shopee/.test(r.o),'Tiki hỏng thì có nút theo loại',r.o);
 await b.close();console.log(bad?bad+' LỖI':'GỌI APP: ĐẠT');process.exit(bad?1:0)})();
